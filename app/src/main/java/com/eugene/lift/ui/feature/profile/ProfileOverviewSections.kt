@@ -11,11 +11,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -32,17 +28,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -64,122 +56,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.toColorInt
-import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.eugene.lift.R
-import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.UserProfile
+import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.ui.util.WeightFormatters
 
 @Composable
-fun ProfileRoute(
-    onEditProfileClick: () -> Unit = {},
-    viewModel: ProfileViewModel = hiltViewModel()
-) {
-    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    ProfileScreen(
-        uiState = uiState,
-        onTimeRangeChange = viewModel::setTimeRange,
-        onEditProfileClick = onEditProfileClick,
-        onShowExercisePicker = viewModel::showExercisePicker,
-        onHideExercisePicker = viewModel::hideExercisePicker,
-        onToggleTrackedExercise = viewModel::toggleTrackedExercise,
-        onRemoveTrackedExercise = viewModel::removeTrackedExercise
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ProfileScreen(
-    uiState: ProfileUiState,
-    onTimeRangeChange: (TimeRange) -> Unit,
-    onEditProfileClick: () -> Unit,
-    onShowExercisePicker: () -> Unit,
-    onHideExercisePicker: () -> Unit,
-    onToggleTrackedExercise: (String) -> Unit,
-    onRemoveTrackedExercise: (String) -> Unit
-) {
-    Scaffold(
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.title_profile)) },
-                windowInsets = WindowInsets(0, 0, 0, 0),
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    titleContentColor = MaterialTheme.colorScheme.onSurface
-                )
-            )
-        }
-    ) { innerPadding ->
-        if (uiState.isLoading) {
-            ProfileSkeletonLoader(modifier = Modifier.padding(innerPadding))
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                // Profile Header
-                item {
-                    ProfileHeader(
-                        profile = uiState.profile,
-                        currentStreak = uiState.currentStreak,
-                        longestStreak = uiState.longestStreak,
-                        onEditClick = onEditProfileClick
-                    )
-                }
-
-                // Histogram Section
-                item {
-                    HistogramSection(
-                        stats = uiState.stats,
-                        selectedTimeRange = uiState.selectedTimeRange,
-                        weightUnit = uiState.weightUnit,
-                        onTimeRangeChange = onTimeRangeChange
-                    )
-                }
-
-                // Dashboard Section
-                item {
-                    DashboardSection(
-                        stats = uiState.stats
-                    )
-                }
-
-                // Exercise Progression Section
-                item {
-                    ExerciseProgressionSection(
-                        progressions = uiState.progressions,
-                        allExercises = uiState.allExercises,
-                        trackedIds = uiState.progressions.map { it.exerciseId },
-                        showPickerDialog = uiState.showExercisePickerDialog,
-                        weightUnit = uiState.weightUnit,
-                        onAddClick = onShowExercisePicker,
-                        onRemoveClick = onRemoveTrackedExercise,
-                        onToggleExercise = onToggleTrackedExercise,
-                        onDismissPicker = onHideExercisePicker
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfileHeader(
+fun ProfileHeader(
     profile: UserProfile?,
     currentStreak: Int,
     longestStreak: Int,
-    onEditClick: () -> Unit
+    onEditClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Card(
+        modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Row(
@@ -188,27 +81,29 @@ private fun ProfileHeader(
                 .padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Avatar
             Box(
                 modifier = Modifier
                     .size(80.dp)
                     .clip(CircleShape)
                     .background(
                         color = profile?.avatarColor?.let {
-                            try { Color(it.toColorInt()) } catch (e: Exception) { MaterialTheme.colorScheme.primary }
+                            try {
+                                Color(it.toColorInt())
+                            } catch (_: Exception) {
+                                MaterialTheme.colorScheme.primary
+                            }
                         } ?: MaterialTheme.colorScheme.primary
                     )
                     .clickable { onEditClick() },
                 contentAlignment = Alignment.Center
             ) {
                 if (profile?.avatarUrl != null) {
-                    // Load saved avatar with Coil
                     AsyncImage(
                         model = ImageRequest.Builder(LocalContext.current)
                             .data(profile.avatarUrl)
                             .crossfade(true)
                             .build(),
-                        contentDescription = "Avatar",
+                        contentDescription = stringResource(R.string.cd_profile_avatar),
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
                     )
@@ -224,10 +119,9 @@ private fun ProfileHeader(
 
             Spacer(modifier = Modifier.width(16.dp))
 
-            // Name and Stats
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = profile?.displayName ?: "Loading...",
+                    text = profile?.displayName ?: stringResource(R.string.loading),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -331,11 +225,12 @@ private fun StreakChip(
 }
 
 @Composable
-private fun HistogramSection(
+fun HistogramSection(
     stats: ProfileStats,
     selectedTimeRange: TimeRange,
     weightUnit: WeightUnit,
-    onTimeRangeChange: (TimeRange) -> Unit
+    onTimeRangeChange: (TimeRange) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     var selectedTabIndex by rememberSaveable { mutableIntStateOf(0) }
     val resources = LocalResources.current
@@ -346,10 +241,10 @@ private fun HistogramSection(
     )
 
     Card(
+        modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            // Header with dropdown
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -369,7 +264,6 @@ private fun HistogramSection(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Tabs
             TabRow(selectedTabIndex = selectedTabIndex) {
                 tabs.forEachIndexed { index, title ->
                     Tab(
@@ -382,7 +276,6 @@ private fun HistogramSection(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Chart dataset is derived from selected tab and stats snapshot.
             val data by remember(selectedTabIndex, stats) {
                 derivedStateOf {
                     when (selectedTabIndex) {
@@ -630,8 +523,12 @@ private fun ChartScaleText(
 }
 
 @Composable
-fun DashboardSection(stats: ProfileStats) {
+fun DashboardSection(
+    stats: ProfileStats,
+    modifier: Modifier = Modifier
+) {
     Card(
+        modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -676,16 +573,12 @@ fun DashboardSection(stats: ProfileStats) {
     }
 }
 
-
 @Composable
 fun ProfileSkeletonLoader(modifier: Modifier = Modifier) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
+        modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Profile card skeleton
         Card(
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
@@ -722,7 +615,6 @@ fun ProfileSkeletonLoader(modifier: Modifier = Modifier) {
             }
         }
 
-        // Stats skeleton
         repeat(2) {
             Card(
                 colors = CardDefaults.cardColors(
@@ -738,6 +630,3 @@ fun ProfileSkeletonLoader(modifier: Modifier = Modifier) {
         }
     }
 }
-
-
-

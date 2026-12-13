@@ -560,6 +560,8 @@
     <string name="history_detail_set">Serie %d</string>
     <string name="history_exercise_note_label">Notas del ejercicio</string>
     <string name="history_session_note_label">Notas de la sesión</string>
+    <string name="history_recent_workouts">Historial de entrenamientos</string>
+    <string name="cd_profile_avatar">Avatar de perfil</string>
 
     <!-- Folder Components -->
     <string name="folder_new">Nuevo</string>

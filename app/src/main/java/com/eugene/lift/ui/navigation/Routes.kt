@@ -2,7 +2,6 @@ package com.eugene.lift.ui.navigation
 
 import kotlinx.serialization.Serializable
 
-@Serializable object ProfileRoute
 @Serializable object EditProfileRoute
 @Serializable object HistoryRoute
 @Serializable object WorkoutRoute

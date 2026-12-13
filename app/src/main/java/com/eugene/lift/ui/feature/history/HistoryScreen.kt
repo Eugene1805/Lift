@@ -3,6 +3,7 @@ package com.eugene.lift.ui.feature.history
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -10,13 +11,13 @@ import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -29,27 +30,97 @@ import com.eugene.lift.R
 import com.eugene.lift.domain.model.UserSettings
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutSession
-
 import com.eugene.lift.ui.components.HistoryEmptyState
+import com.eugene.lift.ui.feature.profile.DashboardSection
+import com.eugene.lift.ui.feature.profile.ExerciseProgressionSection
+import com.eugene.lift.ui.feature.profile.HistogramSection
+import com.eugene.lift.ui.feature.profile.ProfileHeader
+import com.eugene.lift.ui.feature.profile.ProfileSkeletonLoader
+import com.eugene.lift.ui.feature.profile.ProfileUiState
+import com.eugene.lift.ui.feature.profile.ProfileViewModel
+import com.eugene.lift.ui.feature.profile.TimeRange
 import com.eugene.lift.ui.util.WeightFormatters
+import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+
+data class HistoryProfileActions(
+    val onEditProfileClick: () -> Unit = {},
+    val onTimeRangeChange: (TimeRange) -> Unit = {},
+    val onShowExercisePicker: () -> Unit = {},
+    val onHideExercisePicker: () -> Unit = {},
+    val onToggleTrackedExercise: (String) -> Unit = {},
+    val onRemoveTrackedExercise: (String) -> Unit = {}
+)
+
+internal enum class HistoryPrefixSlot(val key: String) {
+    PROFILE_SKELETON("profile_skeleton"),
+    PROFILE_HEADER("profile_header"),
+    PROFILE_HISTOGRAM("profile_histogram"),
+    PROFILE_DASHBOARD("profile_dashboard"),
+    PROFILE_PROGRESSIONS("profile_progressions"),
+    HISTORY_SECTION_HEADER("history_section_header")
+}
+
+internal fun buildHistoryPrefixSlots(isProfileLoading: Boolean): List<HistoryPrefixSlot> {
+    return if (isProfileLoading) {
+        listOf(HistoryPrefixSlot.PROFILE_SKELETON, HistoryPrefixSlot.HISTORY_SECTION_HEADER)
+    } else {
+        listOf(
+            HistoryPrefixSlot.PROFILE_HEADER,
+            HistoryPrefixSlot.PROFILE_HISTOGRAM,
+            HistoryPrefixSlot.PROFILE_DASHBOARD,
+            HistoryPrefixSlot.PROFILE_PROGRESSIONS,
+            HistoryPrefixSlot.HISTORY_SECTION_HEADER
+        )
+    }
+}
+
+internal fun computeHistoryScrollTargetIndex(
+    scrollToDate: LocalDate?,
+    historyItems: List<HistoryUiItem>,
+    prefixCount: Int
+): Int {
+    if (scrollToDate == null) return -1
+    val itemIndex = historyItems.indexOfFirst { item ->
+        item is HistoryUiItem.SessionItem && item.session.date.toLocalDate() == scrollToDate
+    }
+    return if (itemIndex >= 0) prefixCount + itemIndex else -1
+}
 
 @Composable
 fun HistoryRoute(
     onSessionClick: (String) -> Unit,
     onCalendarClick: () -> Unit,
-    scrollToDate: java.time.LocalDate?,
+    onSettingsClick: () -> Unit = {},
+    onEditProfileClick: () -> Unit = {},
+    scrollToDate: LocalDate?,
     onScrollConsumed: () -> Unit,
-    viewModel: HistoryViewModel = hiltViewModel()
+    viewModel: HistoryViewModel = hiltViewModel(),
+    profileViewModel: ProfileViewModel = hiltViewModel()
 ) {
     val historyItems by viewModel.historyItems.collectAsStateWithLifecycle()
     val userSettings by viewModel.userSettings.collectAsStateWithLifecycle()
+    val profileUiState by profileViewModel.uiState.collectAsStateWithLifecycle()
+
+    val profileActions = remember(profileViewModel, onEditProfileClick) {
+        HistoryProfileActions(
+            onEditProfileClick = onEditProfileClick,
+            onTimeRangeChange = profileViewModel::setTimeRange,
+            onShowExercisePicker = profileViewModel::showExercisePicker,
+            onHideExercisePicker = profileViewModel::hideExercisePicker,
+            onToggleTrackedExercise = profileViewModel::toggleTrackedExercise,
+            onRemoveTrackedExercise = profileViewModel::removeTrackedExercise
+        )
+    }
 
     HistoryScreen(
         historyItems = historyItems,
         userSettings = userSettings,
+        profileUiState = profileUiState,
+        profileActions = profileActions,
         onSessionClick = onSessionClick,
         onCalendarClick = onCalendarClick,
+        onSettingsClick = onSettingsClick,
         scrollToDate = scrollToDate,
         onScrollConsumed = onScrollConsumed
     )
@@ -59,13 +130,23 @@ fun HistoryRoute(
 fun HistoryScreen(
     historyItems: List<HistoryUiItem>,
     userSettings: UserSettings,
+    profileUiState: ProfileUiState = ProfileUiState(isLoading = false),
+    profileActions: HistoryProfileActions = HistoryProfileActions(),
     onSessionClick: (String) -> Unit,
     onCalendarClick: () -> Unit,
-    scrollToDate: java.time.LocalDate?,
+    onSettingsClick: () -> Unit = {},
+    scrollToDate: LocalDate?,
     onScrollConsumed: () -> Unit
 ) {
     val listState = rememberLazyListState()
-    val targetScrollIndex = rememberTargetScrollIndex(scrollToDate, historyItems)
+    val prefixSlots = remember(profileUiState.isLoading) {
+        buildHistoryPrefixSlots(profileUiState.isLoading)
+    }
+    val targetScrollIndex = rememberTargetScrollIndex(
+        scrollToDate = scrollToDate,
+        historyItems = historyItems,
+        prefixCount = prefixSlots.size
+    )
 
     HistoryScrollEffect(
         scrollToDate = scrollToDate,
@@ -75,31 +156,45 @@ fun HistoryScreen(
     )
 
     HistoryScaffold(
+        prefixSlots = prefixSlots,
+        profileUiState = profileUiState,
+        profileActions = profileActions,
         historyItems = historyItems,
         userSettings = userSettings,
         listState = listState,
         onSessionClick = onSessionClick,
-        onCalendarClick = onCalendarClick
+        onCalendarClick = onCalendarClick,
+        onSettingsClick = onSettingsClick
     )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun HistoryScaffold(
+    prefixSlots: List<HistoryPrefixSlot>,
+    profileUiState: ProfileUiState,
+    profileActions: HistoryProfileActions,
     historyItems: List<HistoryUiItem>,
     userSettings: UserSettings,
     listState: LazyListState,
     onSessionClick: (String) -> Unit,
-    onCalendarClick: () -> Unit
+    onCalendarClick: () -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
-            HistoryTopBar(onCalendarClick = onCalendarClick)
+            HistoryTopBar(
+                onCalendarClick = onCalendarClick,
+                onSettingsClick = onSettingsClick
+            )
         }
     ) { innerPadding ->
         HistoryContent(
+            prefixSlots = prefixSlots,
+            profileUiState = profileUiState,
+            profileActions = profileActions,
             historyItems = historyItems,
             userSettings = userSettings,
             listState = listState,
@@ -111,18 +206,17 @@ private fun HistoryScaffold(
 
 @Composable
 private fun rememberTargetScrollIndex(
-    scrollToDate: java.time.LocalDate?,
-    historyItems: List<HistoryUiItem>
+    scrollToDate: LocalDate?,
+    historyItems: List<HistoryUiItem>,
+    prefixCount: Int
 ): Int {
-    val targetScrollIndex by remember(scrollToDate, historyItems) {
+    val targetScrollIndex by remember(scrollToDate, historyItems, prefixCount) {
         derivedStateOf {
-            if (scrollToDate == null) {
-                -1
-            } else {
-                historyItems.indexOfFirst { item ->
-                    item is HistoryUiItem.SessionItem && item.session.date.toLocalDate() == scrollToDate
-                }
-            }
+            computeHistoryScrollTargetIndex(
+                scrollToDate = scrollToDate,
+                historyItems = historyItems,
+                prefixCount = prefixCount
+            )
         }
     }
     return targetScrollIndex
@@ -130,7 +224,7 @@ private fun rememberTargetScrollIndex(
 
 @Composable
 private fun HistoryScrollEffect(
-    scrollToDate: java.time.LocalDate?,
+    scrollToDate: LocalDate?,
     targetScrollIndex: Int,
     listState: LazyListState,
     onScrollConsumed: () -> Unit
@@ -146,7 +240,10 @@ private fun HistoryScrollEffect(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HistoryTopBar(onCalendarClick: () -> Unit) {
+private fun HistoryTopBar(
+    onCalendarClick: () -> Unit,
+    onSettingsClick: () -> Unit
+) {
     TopAppBar(
         title = { Text(stringResource(R.string.history_title)) },
         actions = {
@@ -154,6 +251,13 @@ private fun HistoryTopBar(onCalendarClick: () -> Unit) {
                 Icon(
                     imageVector = Icons.Default.CalendarMonth,
                     contentDescription = stringResource(R.string.history_calendar),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            IconButton(onClick = onSettingsClick) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = stringResource(R.string.title_settings),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -168,29 +272,9 @@ private fun HistoryTopBar(onCalendarClick: () -> Unit) {
 
 @Composable
 private fun HistoryContent(
-    historyItems: List<HistoryUiItem>,
-    userSettings: UserSettings,
-    listState: LazyListState,
-    innerPadding: PaddingValues,
-    onSessionClick: (String) -> Unit
-) {
-    if (historyItems.isEmpty()) {
-        Box(Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-            HistoryEmptyState()
-        }
-    } else {
-        HistoryList(
-            historyItems = historyItems,
-            userSettings = userSettings,
-            listState = listState,
-            innerPadding = innerPadding,
-            onSessionClick = onSessionClick
-        )
-    }
-}
-
-@Composable
-private fun HistoryList(
+    prefixSlots: List<HistoryPrefixSlot>,
+    profileUiState: ProfileUiState,
+    profileActions: HistoryProfileActions,
     historyItems: List<HistoryUiItem>,
     userSettings: UserSettings,
     listState: LazyListState,
@@ -199,15 +283,105 @@ private fun HistoryList(
 ) {
     LazyColumn(
         state = listState,
-        contentPadding = PaddingValues(bottom = 16.dp),
-        modifier = Modifier.padding(innerPadding).fillMaxSize()
+        contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp),
+        modifier = Modifier
+            .padding(innerPadding)
+            .fillMaxSize()
     ) {
         items(
-            items = historyItems,
-            key = { item -> historyItemKey(item) },
-            contentType = { item -> historyItemContentType(item) }
-        ) { item ->
-            HistoryListItem(item = item, userSettings = userSettings, onSessionClick = onSessionClick)
+            items = prefixSlots,
+            key = { slot -> slot.key },
+            contentType = { "profile_slot" }
+        ) { slot ->
+            HistoryPrefixSlotItem(
+                slot = slot,
+                profileUiState = profileUiState,
+                profileActions = profileActions
+            )
+        }
+
+        if (historyItems.isEmpty()) {
+            item(key = "history_empty", contentType = "history_empty") {
+                HistoryEmptyState(modifier = Modifier.padding(vertical = 8.dp))
+            }
+        } else {
+            items(
+                items = historyItems,
+                key = { item -> historyItemKey(item) },
+                contentType = { item -> historyItemContentType(item) }
+            ) { item ->
+                HistoryListItem(
+                    item = item,
+                    userSettings = userSettings,
+                    onSessionClick = onSessionClick
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HistoryPrefixSlotItem(
+    slot: HistoryPrefixSlot,
+    profileUiState: ProfileUiState,
+    profileActions: HistoryProfileActions
+) {
+    val cardModifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 16.dp)
+        .padding(bottom = 16.dp)
+
+    when (slot) {
+        HistoryPrefixSlot.PROFILE_SKELETON -> {
+            ProfileSkeletonLoader(modifier = cardModifier)
+        }
+        HistoryPrefixSlot.PROFILE_HEADER -> {
+            ProfileHeader(
+                profile = profileUiState.profile,
+                currentStreak = profileUiState.currentStreak,
+                longestStreak = profileUiState.longestStreak,
+                onEditClick = profileActions.onEditProfileClick,
+                modifier = cardModifier
+            )
+        }
+        HistoryPrefixSlot.PROFILE_HISTOGRAM -> {
+            HistogramSection(
+                stats = profileUiState.stats,
+                selectedTimeRange = profileUiState.selectedTimeRange,
+                weightUnit = profileUiState.weightUnit,
+                onTimeRangeChange = profileActions.onTimeRangeChange,
+                modifier = cardModifier
+            )
+        }
+        HistoryPrefixSlot.PROFILE_DASHBOARD -> {
+            DashboardSection(
+                stats = profileUiState.stats,
+                modifier = cardModifier
+            )
+        }
+        HistoryPrefixSlot.PROFILE_PROGRESSIONS -> {
+            Box(modifier = cardModifier) {
+                ExerciseProgressionSection(
+                    progressions = profileUiState.progressions,
+                    allExercises = profileUiState.allExercises,
+                    trackedIds = profileUiState.progressions.map { it.exerciseId },
+                    showPickerDialog = profileUiState.showExercisePickerDialog,
+                    weightUnit = profileUiState.weightUnit,
+                    onAddClick = profileActions.onShowExercisePicker,
+                    onRemoveClick = profileActions.onRemoveTrackedExercise,
+                    onToggleExercise = profileActions.onToggleTrackedExercise,
+                    onDismissPicker = profileActions.onHideExercisePicker
+                )
+            }
+        }
+        HistoryPrefixSlot.HISTORY_SECTION_HEADER -> {
+            Text(
+                text = stringResource(R.string.history_recent_workouts),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+            )
         }
     }
 }

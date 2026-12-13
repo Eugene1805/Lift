@@ -18,7 +18,6 @@ import com.eugene.lift.ui.feature.history.HistoryRoute
 import com.eugene.lift.ui.feature.history.calendar.HistoryCalendarRoute as HistoryCalendarRouteScreen
 import com.eugene.lift.ui.feature.history.detail.SessionDetailRoute as SessionDetailRouteScreen
 import com.eugene.lift.ui.feature.onboarding.OnboardingRoute as OnboardingRouteScreen
-import com.eugene.lift.ui.feature.profile.ProfileRoute
 import com.eugene.lift.ui.feature.profile.edit.EditProfileRoute as EditProfileRouteScreen
 import com.eugene.lift.ui.feature.settings.SettingsRoute
 import com.eugene.lift.ui.feature.workout.WorkoutRoute
@@ -59,11 +58,10 @@ fun LiftNavGraph(
     ) {
         onboardingScreen(navController)
 
-        profileScreen(navController)
         historyScreen(navController)
         workoutScreen(navController)
         exerciseListScreen(navController)
-        settingsScreen()
+        settingsScreen(navController)
 
         templateDetailScreen(navController)
         templateEditScreen(navController)
@@ -84,16 +82,6 @@ private fun NavGraphBuilder.onboardingScreen(navController: NavHostController) {
                 navController.navigate(com.eugene.lift.ui.navigation.WorkoutRoute) {
                     popUpTo(com.eugene.lift.ui.navigation.OnboardingRoute) { inclusive = true }
                 }
-            }
-        )
-    }
-}
-
-private fun NavGraphBuilder.profileScreen(navController: NavHostController) {
-    composable<com.eugene.lift.ui.navigation.ProfileRoute> {
-        ProfileRoute(
-            onEditProfileClick = {
-                navController.navigate(EditProfileRoute)
             }
         )
     }
@@ -121,6 +109,12 @@ private fun NavGraphBuilder.historyScreen(navController: NavHostController) {
             },
             onCalendarClick = {
                 navController.navigate(HistoryCalendarRoute)
+            },
+            onSettingsClick = {
+                navController.navigate(com.eugene.lift.ui.navigation.SettingsRoute)
+            },
+            onEditProfileClick = {
+                navController.navigate(EditProfileRoute)
             },
             scrollToDate = scrollDate,
             onScrollConsumed = {
@@ -240,9 +234,11 @@ private fun NavGraphBuilder.exercisePickerScreen(navController: NavHostControlle
     }
 }
 
-private fun NavGraphBuilder.settingsScreen() {
+private fun NavGraphBuilder.settingsScreen(navController: NavHostController) {
     composable<com.eugene.lift.ui.navigation.SettingsRoute> {
-        SettingsRoute()
+        SettingsRoute(
+            onNavigateBack = { navController.popBackStack() }
+        )
     }
 }
 

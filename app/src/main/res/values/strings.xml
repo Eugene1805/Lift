@@ -606,6 +606,8 @@
     <string name="history_detail_exercises">Exercises</string>
     <string name="history_detail_sets">%d sets</string>
     <string name="history_detail_set">Set %d</string>
+    <string name="history_recent_workouts">Workout History</string>
+    <string name="cd_profile_avatar">Profile avatar</string>
 
     <!-- Folder Components -->
     <string name="folder_new">New</string>

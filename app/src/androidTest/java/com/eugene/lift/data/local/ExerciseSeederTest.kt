@@ -135,7 +135,7 @@ class ExerciseSeederTest {
     }
 
     @Test
-    fun populateIfEmpty_addsPendulumSquatWithoutImage() = runBlocking {
+    fun populateIfEmpty_addsPendulumSquatWithVectorImage() = runBlocking {
         seeder.populateIfEmpty()
 
         val pendulumSquat = repository.getExercises().first()
@@ -143,7 +143,7 @@ class ExerciseSeederTest {
 
         assertEquals(ExerciseCategory.MACHINE, pendulumSquat.category)
         assertEquals(MeasureType.REPS_AND_WEIGHT, pendulumSquat.measureType)
-        assertEquals(null, pendulumSquat.imagePath)
+        assertEquals("pendulum_squat", pendulumSquat.imagePath)
         assertEquals(
             setOf(BodyPart.QUADRICEPS, BodyPart.GLUTES, BodyPart.HAMSTRINGS),
             pendulumSquat.bodyParts.toSet()

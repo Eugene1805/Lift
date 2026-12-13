@@ -1,167 +1,36 @@
-# Exercise Image Backlog
+# Exercise Visual Catalog & Asset Backlog
 
 Current state:
-- Local seed remains the source of truth for the visible exercise catalog.
-- `99` seeded exercises now resolve to local drawable assets.
-- Seeded exercises now persist a stable `seedKey`, so names/instructions can localize without mutating the catalog rows.
-- Seeded exercises are treated as read-only in the app; custom variants should come from user-created exercises.
-- Existing installs need the versioned seed worker rerun to backfill the new image paths.
-- `0` local `webp` assets are orphaned in `drawable/`.
-- `0` tracked drawable aliases remain seedless; every local `webp` now maps to at least one seeded exercise.
+- Local seed remains the source of truth for the visible exercise catalog (`159` seeded exercises).
+- `159 / 159` seeded exercises now resolve to a key in `ExerciseImageMapper` (`151` distinct keys registered in `ExerciseVectorCatalog` across 10 standalone illustrations and 16 modular biomechanical rigs in `ui/components/exerciseillustration/rigs/`).
+- All `97` legacy local `.webp` assets in `res/drawable/` remain mapped and preserved; exercises that have both a stickman vector animation and a raster asset expose both via a swipeable `HorizontalPager` in `ExerciseHeroMedia`.
+- Seeded exercises persist a stable `seedKey`, so localized names/instructions update cleanly without mutating database rows.
+- Existing installs backfill missing `imagePath` values automatically when `WorkInitializer.SEED_DB_WORK_NAME` advances (currently `"seed_db_work_v15"`).
+- `0` local `webp` assets are orphaned in `drawable/`, and `0` seeded exercises lack an illustration (`ExerciseVectorCatalogCompletenessTest` enforces 100% coverage in CI).
 
-## Already Covered
+## Vector Animation Coverage
 
-- Bench Press (Barbell)
-- Back Squat
-- Deadlift (Barbell)
-- Overhead Press (Barbell)
-- Barbell Row
-- Dumbbell Shoulder Press
-- Lat Pulldown (Cable)
-- Leg Press (Machine)
-- Pull-ups
-- Dumbbell Row
-- Bicep Curl (Dumbbell)
-- Lateral Raise (Dumbbell)
-- Romanian Deadlift (Barbell)
-- Front Squat (Barbell)
-- Leg Extension (Machine)
-- Face Pulls (Cable)
-- Dips
-- Hip Thrust (Barbell)
-- Incline Bench Press (Barbell)
-- Standing Calf Raise (Machine)
-- Hammer Curl (Dumbbell)
-- Bulgarian Split Squat (Dumbbell)
-- Chest Supported Row (Machine)
-- Cable Lateral Raise
-- Pec Deck (Machine)
-- Seated Cable Row (Machine)
-- Machine Shoulder Press
-- Preacher Curl (Machine)
-- Weighted Dips
-- Weighted Pull-ups
-- Goblet Squat (Dumbbell)
-- Cable Row (Machine)
-- Incline Dumbbell Press
-- T-Bar Row
-- Barbell Shrug
-- Hip Abduction (Machine)
-- Hip Adduction (Machine)
-- Cable Fly
-- Plank
-- Leg Curl (Machine)
-- Skull Crushers (Barbell)
-- Cable Crunch
-- Russian Twists
-- Reverse Pec Deck (Machine)
-- Farmer's Walk (Dumbbell)
-- Machine Row (Seated)
-- Cable Curl
-- Back Extension (Hyperextension)
-- Single Leg Deadlift (Dumbbell)
-- Glute Bridge
-- Glute Kickback (Cable)
-- Bicycle Crunch
-- Wrist Curl (Barbell)
-- Chest Press (Machine)
-- Hack Squat (Machine)
-- Smith Machine Squat
-- Seated Leg Curl (Machine)
-- Smith Machine Bench Press
-- Smith Machine Incline Bench Press
-- Smith Machine Hip Thrust
-- Smith Machine Romanian Deadlift
-- Dragon Flag
-- Smith Machine Bulgarian Split Squat
-- Machine Fly (Pec Fly)
-- Machine Pullover
-- Cable Pullover (Bar)
-- Cable Triceps Pushdown
-- Arnold Press (Dumbbell)
-- Box Jumps
-- Chin-ups
-- Ab Wheel Rollout
-- Dumbbell Fly
-- Front Raise (Dumbbell)
-- Sissy Squat
-- Upright Row (Barbell)
-- Power Clean (Barbell)
-- Muscle Up
-- Front Lever
-- Dumbbell Chest Press
-- Push-ups
-- Hanging Leg Raises
-- Cable Crossover
-- EZ Bar Curl
-- Dumbbell Overhead Press (Standing)
-- Weighted Crunch
-- Rope Triceps Extension (Cable)
-- Rope Face Pull (Cable)
-- Sumo Deadlift (Barbell)
-- Decline Dumbbell Press
-- Reverse Wrist Curl (Barbell)
-- Smith Machine Shoulder Press
-- Cable Overhead Triceps Extension (Bilateral)
-- Cable Overhead Triceps Extension (Unilateral)
-- Cable Overhead Triceps Extension with Cuff (Unilateral)
-- Machine Lateral Raise
-- Reverse Curl (EZ Bar)
-- Step Up (Dumbbell)
-- Cable Oblique Twist
-- Single Arm Triceps Extension
+- All previously unmapped Batch 1, Batch 2, and Batch 3 exercises (`seed_tricep_extension`, `seed_lunges`, `seed_concentration_curl`, `seed_good_morning`, `seed_rack_pull`, cardio equipment, neck flexion/extension, Smith machine variants, fly/pullover variants, etc.) are covered by minimalist geometric stickman animations rendered on Compose `Canvas`.
+- Optional higher-detail raster references for exercises that currently only have a vector animation can still be added to `app/src/main/res/drawable/` at any time; `ExerciseHeroMedia` will automatically enable horizontal swiping (`Animation` / `Reference`) when both exist for the same key.
 
-## Batch 1
+## Optional Raster Reference Backlog
 
-Highest-value gaps still missing a local asset:
-
-- Tricep Extension
-- Lunges
-- Concentration Curl
-
-## Batch 2
-
-Strong next layer after the core catalog gaps:
-
-- Reverse Curl
-- Front Lat Pulldown
-- Single Leg Curl
-- Good Morning
-- Rack Pull
-
-## Batch 3
-
-Lower-priority variants and specialty movements:
-
-- Burpee
-- Mountain Climber
-- Jump Squat
-- Pistol Squat
-- Cable Pullover (Rope)
-- Machine Overhead Triceps Extension
-- Neck Extension
-- Neck Curl
+Exercises that currently show vector-only (no legacy `webp` in `res/drawable/`):
+- **Compounds & Machine Variants**: Decline Bench Press (Barbell), Smith Machine Decline Bench, Close Grip Bench, Landmine Press, Paused Squat, Narrow/Wide/High-Foot/Single Leg Press, Smith Machine Row, Seal Row, Underhand Row, Wide Grip Row
+- **Isolations & Calisthenics**: Pendulum Squat, Incline/Decline Chest Press (Machine), Lunges, Concentration Curl, Shrugs (Dumbbell), Seated Calf Raise, Standing Calf Raise alias, Tricep Extension (Dumbbell), Tricep Kickback, Reverse Grip Tricep Pushdown, Machine Overhead Triceps Extension, Incline Curl, Zottman Curl, Cable Rear Delt Fly, Low/High/Incline/Decline Cable Fly, Cable Pullover (Rope), Wide/Close/Front Lat Pulldown, Neutral Grip Pull-up, Single Arm Row, Single Arm Overhead Press, Single Leg Curl, Pistol Squat, Side Plank, Sit-up, Decline Sit-up, Neck Curl, Neck Extension
+- **Cardio & Conditioning**: Treadmill, Stationary Bike, Elliptical, Stair Climber, Rowing Machine, Burpee, Mountain Climber, Jump Squat
 
 ## Naming Rules
 
-- Put files in `app/src/main/res/drawable/`
-- Use lowercase ASCII `snake_case`
-- Prefer canonical movement names over equipment-first names when they are shown in the UI
-- Keep legacy typos only when already persisted in shipped DB data, for example `weigthed_dips`
-- Prefer `webp`, but `png` is acceptable when the imported source is already clean and optimized
+- Put optional raster files in `app/src/main/res/drawable/`
+- Use lowercase ASCII `snake_case` matching the `seedKeyToDrawable` value in `ExerciseImageMapper`
+- Keep legacy aliases only where already persisted in shipped DB data (for example `weigthed_dips`, `dumbell_*`)
+- Prefer `webp` for new raster additions; keep transparent or neutral backgrounds with lean file sizes
 
-## Visual Rules
+## Integration Steps (New Exercise or Illustration)
 
-- Keep transparent or neutral consistent backgrounds
-- Keep framing and camera angle consistent across the set
-- Show the key movement pattern clearly
-- Prefer 1200-1600 px on the long side
-- Keep file sizes lean enough for APK use
-
-## Integration Steps
-
-1. Add the drawable asset in `app/src/main/res/drawable/`
-2. Match the drawable basename in `ExerciseImageMapper`
-3. Wire the corresponding `seed_*` entry in `ExerciseSeeder` with `imageFor(context, R.string.seed_...)`
-4. Bump `SEED_DB_WORK_NAME` if existing installs need backfill
-5. Run unit/build checks and visually confirm list/detail rendering
+1. Add or reuse a biomechanical rig in `app/src/main/java/com/eugene/lift/ui/components/exerciseillustration/rigs/` and register it in `ExerciseVectorCatalog`
+2. Optionally add a matching `webp` asset in `app/src/main/res/drawable/` for swipeable raster reference
+3. Map the `seed_*` key (and EN/ES names) in `ExerciseImageMapper` and wire `imagePath = imageFor(context, R.string.seed_...)` in `ExerciseSeeder`
+4. Bump `WorkInitializer.SEED_DB_WORK_NAME` when adding or fixing shipped seed paths
+5. Run `./gradlew :app:testDebugUnitTest :app:compileDebugAndroidTestKotlin :app:assembleDebug` (including `ExerciseVectorCatalogCompletenessTest`) and visually verify previews

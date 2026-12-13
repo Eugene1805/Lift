@@ -5,7 +5,7 @@ Lift is a modern Android application designed for fitness enthusiasts to track t
 ## 📱 Features
 
 *   **Workout Tracking:** Start, record, and finish your workouts seamlessly.
-*   **Exercise Management:** Browse through exercises, and customize them according to your needs.
+*   **Exercise Management:** Browse 159 seeded exercises or create custom ones, complete with minimalist animated stickman demonstrations (play/pause & theme-reactive muscle highlights) and swipeable multi-reference visual previews when a raster illustration also exists.
 *   **Routines & Templates:** Build reusable workout templates, duplicate them, and organize them into custom folders.
 *   **Workout History:** View detailed history of past sessions, including exercises, sets, reps, and weights.
 *   **Rest Timer:** Built-in rest timer with background support to manage your intervals between sets effectively.
@@ -31,7 +31,7 @@ This project leverages modern Android development tools and practices:
 
 ## 🧪 Testing
 
-The app is built with a strong emphasis on testing, particularly across the domain and data layers to ensure a high level of code reliability and path coverage. Testing libraries include:
+The app is built with a strong emphasis on testing, particularly across the domain, data, and visual catalog layers to ensure a high level of code reliability, biomechanical catalog completeness, and path coverage. Testing libraries include:
 *   [JUnit4](https://junit.org/junit4/)
 *   [MockK](https://mockk.io/) for mocking dependencies.
 *   [Turbine](https://github.com/cashapp/turbine) for testing Kotlin Flows.

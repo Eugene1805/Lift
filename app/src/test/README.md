@@ -29,6 +29,12 @@ app/src/test/java/com/eugene/lift/
 │   └── repository/
 │       └── ExerciseRepositoryTest.kt
 ├── ui/
+│   ├── components/
+│   │   └── exerciseillustration/
+│   │       ├── ExerciseVectorCatalogCompletenessTest.kt
+│   │       ├── ExerciseVectorIllustrationsKinematicsTest.kt
+│   │       ├── PendulumSquatKinematicsTest.kt
+│   │       └── ExerciseAnatomyPreviewDumpTest.kt
 │   └── viewmodel/
 │       └── AddExerciseViewModelTest.kt
 └── util/

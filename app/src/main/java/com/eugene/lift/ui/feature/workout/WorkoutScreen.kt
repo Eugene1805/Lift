@@ -2,13 +2,13 @@ package com.eugene.lift.ui.feature.workout
 
 import android.content.Intent
 import androidx.compose.animation.core.LinearEasing
-import com.eugene.lift.ui.dragdrop.DragContainer
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +23,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -31,15 +34,16 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.Unarchive
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -74,25 +78,31 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eugene.lift.R
-import com.eugene.lift.ui.components.WorkoutEmptyState
 import com.eugene.lift.domain.model.Folder
 import com.eugene.lift.domain.model.WorkoutTemplate
+import com.eugene.lift.ui.components.WorkoutEmptyState
+import com.eugene.lift.ui.dragdrop.DragContainer
 import com.eugene.lift.ui.feature.workout.components.CreateFolderDialog
 import com.eugene.lift.ui.feature.workout.components.FolderRow
 import com.eugene.lift.ui.feature.workout.components.MoveToFolderDialog
+import com.eugene.lift.ui.util.rememberDragDropState
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-
 
 @Composable
 fun WorkoutRoute(
@@ -146,12 +156,10 @@ fun WorkoutScreen(
 ) {
     var showCreateFolderDialog by remember { mutableStateOf(false) }
     var templateToMove by remember { mutableStateOf<WorkoutTemplate?>(null) }
-    var folderToDelete by remember { mutableStateOf<com.eugene.lift.domain.model.Folder?>(null) }
+    var folderToDelete by remember { mutableStateOf<Folder?>(null) }
     var templateToDelete by remember { mutableStateOf<WorkoutTemplate?>(null) }
 
     val pagerState = rememberPagerState(initialPage = uiState.selectedTab, pageCount = { 2 })
-
-
 
     DragContainer(dragState = uiState.dragState) {
         WorkoutContent(
@@ -285,6 +293,7 @@ private fun WorkoutContent(
     Column(modifier = Modifier.fillMaxSize()) {
         WorkoutTopBar(
             selectedTab = pagerState.currentPage,
+            isReorderMode = uiState.reorderState.isReorderMode,
             onTabSelected = { index ->
                 if (index != pagerState.currentPage) {
                     coroutineScope.launch { pagerState.animateScrollToPage(index) }
@@ -358,12 +367,27 @@ private fun WorkoutOverlays(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun WorkoutTopBar(selectedTab: Int, onTabSelected: (Int) -> Unit, onToggleReorderMode: () -> Unit) {
+private fun WorkoutTopBar(
+    selectedTab: Int,
+    isReorderMode: Boolean,
+    onTabSelected: (Int) -> Unit,
+    onToggleReorderMode: () -> Unit
+) {
     TopAppBar(
         title = { Text(stringResource(R.string.title_workout)) },
         actions = {
             IconButton(onClick = onToggleReorderMode) {
-                Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.cd_reorder_exercise))
+                Icon(
+                    imageVector = if (isReorderMode) Icons.Default.Check else Icons.Default.SwapVert,
+                    contentDescription = stringResource(
+                        if (isReorderMode) R.string.cd_reorder_done else R.string.cd_reorder_exercise
+                    ),
+                    tint = if (isReorderMode) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
             }
         },
         windowInsets = WindowInsets(0, 0, 0, 0),
@@ -390,7 +414,7 @@ private fun WorkoutTopBar(selectedTab: Int, onTabSelected: (Int) -> Unit, onTogg
     }
 }
 
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WorkoutTemplatesSection(
     selectedPage: Int,
@@ -402,11 +426,28 @@ private fun WorkoutTemplatesSection(
     onFolderDeleteRequest: (String) -> Unit,
     onTemplateDeleteRequest: (WorkoutTemplate) -> Unit
 ) {
-    // Track which template is being dragged to a folder
     var draggingTemplate by remember { mutableStateOf<WorkoutTemplate?>(null) }
-    
+    var displayTemplates by remember(currentTemplates) { mutableStateOf(currentTemplates) }
+    val currentDisplayTemplates by rememberUpdatedState(displayTemplates)
+    val headerCount = if (selectedPage == 0 && displayTemplates.isNotEmpty()) 3 else 0
+
     val lazyListState = rememberLazyListState()
-    val dragDropState = com.eugene.lift.ui.util.rememberDragDropState(lazyListState)
+    val haptic = LocalHapticFeedback.current
+    val dragDropState = rememberDragDropState(
+        lazyListState = lazyListState,
+        headerCount = headerCount,
+        itemCount = displayTemplates.size,
+        onMove = { from, to ->
+            displayTemplates = displayTemplates.toMutableList().apply {
+                add(to, removeAt(from))
+            }
+        },
+        onDragStopped = { start, end ->
+            if (start != end) {
+                onEvent(WorkoutUiEvent.TemplatesReordered(start, end, selectedPage == 1))
+            }
+        }
+    )
 
     LazyColumn(
         state = lazyListState,
@@ -415,7 +456,7 @@ private fun WorkoutTemplatesSection(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (selectedPage == 0) {
-            item {
+            item(key = "folder_row") {
                 FolderRow(
                     folders = uiState.folders,
                     currentFolderId = uiState.currentFolderId,
@@ -425,67 +466,80 @@ private fun WorkoutTemplatesSection(
                     onDeleteFolder = onFolderDeleteRequest
                 )
             }
-            item {
+            item(key = "quick_start") {
                 Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                     QuickStartCard(onClick = { onEvent(WorkoutUiEvent.StartEmptyClicked) })
                 }
             }
-            if (currentTemplates.isNotEmpty()) {
-                item {
+            if (displayTemplates.isNotEmpty()) {
+                item(key = "templates_divider") {
                     HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 }
             }
         }
 
-        if (currentTemplates.isNotEmpty()) {
-            itemsIndexed(currentTemplates, key = { _, t -> t.id }) { index, template ->
-                val isReorderDragging = dragDropState.draggingItemIndex == index
+        if (displayTemplates.isNotEmpty()) {
+            itemsIndexed(displayTemplates, key = { _, t -> t.id }) { _, template ->
+                val isReorderDragging = dragDropState.draggingItemKey == template.id
                 val isFolderDragging = draggingTemplate?.id == template.id
-
-                Box(
-                    modifier = Modifier
-                        .animateItem()
+                val itemModifier = if (isReorderDragging) {
+                    Modifier
                         .padding(horizontal = 16.dp)
-                ) {
+                        .zIndex(1f)
+                        .graphicsLayer {
+                            translationY = dragDropState.translationYFor(template.id)
+                            scaleX = 1.02f
+                            scaleY = 1.02f
+                        }
+                } else {
+                    Modifier
+                        .padding(horizontal = 16.dp)
+                        .animateItem()
+                }
+
+                Box(modifier = itemModifier) {
                     if (uiState.reorderState.isReorderMode) {
-                        val alpha by androidx.compose.animation.core.animateFloatAsState(
-                            if (isReorderDragging) 0.4f else 1f, label = "drop_alpha"
-                        )
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .alpha(alpha)
-                        ) {
-                            CompactTemplateRow(
-                                templateName = template.name,
-                                dragHandle = {
+                        val dragModifier = Modifier.pointerInput(template.id) {
+                            detectDragGestures(
+                                onDragStart = {
+                                    val currentIndex = currentDisplayTemplates.indexOfFirst { it.id == template.id }
+                                    if (currentIndex >= 0) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        dragDropState.onDragStart(template.id, currentIndex)
+                                    }
+                                },
+                                onDrag = { change, dragAmount ->
+                                    change.consume()
+                                    if (dragDropState.onDragBy(dragAmount.y)) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    }
+                                },
+                                onDragEnd = { dragDropState.onDragEnd() },
+                                onDragCancel = { dragDropState.onDragCancelled() }
+                            )
+                        }
+                        CompactTemplateRow(
+                            templateName = template.name,
+                            isDragging = isReorderDragging,
+                            modifier = dragModifier,
+                            dragHandle = {
+                                Box(
+                                    modifier = Modifier.size(48.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
                                     Icon(
                                         imageVector = Icons.Default.DragHandle,
                                         contentDescription = stringResource(R.string.exercise_drag_handle),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .padding(8.dp)
-                                            .pointerInput(template.id) {
-                                                detectDragGestures(
-                                                    onDragStart = { offset ->
-                                                        dragDropState.onDragStart(index, offset.y)
-                                                    },
-                                                    onDrag = { _, dragAmount ->
-                                                        dragDropState.onDragBy(dragAmount.y)
-                                                    },
-                                                    onDragEnd = {
-                                                        dragDropState.onDragEnd { from, to ->
-                                                            onEvent(WorkoutUiEvent.TemplatesReordered(from, to, selectedPage == 1))
-                                                        }
-                                                    },
-                                                    onDragCancel = { dragDropState.onDragCancelled() }
-                                                )
-                                            }
+                                        tint = if (isReorderDragging) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.size(20.dp)
                                     )
                                 }
-                            )
-                        }
+                            }
+                        )
                     } else {
                         Box {
                             TemplateItemCard(
@@ -500,7 +554,7 @@ private fun WorkoutTemplatesSection(
                 }
             }
         } else {
-            item {
+            item(key = "empty_templates") {
                 WorkoutEmptyState(
                     modifier = Modifier.padding(top = 32.dp)
                 )
@@ -701,7 +755,6 @@ fun WorkoutSkeletonList(modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            // Title placeholder
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(0.55f)
@@ -710,7 +763,6 @@ fun WorkoutSkeletonList(modifier: Modifier = Modifier) {
                                     .background(brush)
                             )
                             Spacer(Modifier.height(6.dp))
-                            // Subtitle placeholder
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth(0.35f)
@@ -719,7 +771,6 @@ fun WorkoutSkeletonList(modifier: Modifier = Modifier) {
                                     .background(brush)
                             )
                         }
-                        // Icon button placeholder
                         Box(
                             modifier = Modifier
                                 .size(36.dp)
@@ -728,7 +779,6 @@ fun WorkoutSkeletonList(modifier: Modifier = Modifier) {
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    // Start button placeholder
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -741,7 +791,6 @@ fun WorkoutSkeletonList(modifier: Modifier = Modifier) {
         }
     }
 }
-
 
 @Composable
 fun TemplateActionsMenu(
@@ -761,7 +810,7 @@ fun TemplateActionsMenu(
         DropdownMenuItem(
             text = { Text(stringResource(if (template.isArchived) R.string.action_unarchive else R.string.action_archive)) },
             onClick = { onShowMenuChange(false); onEvent(WorkoutUiEvent.TemplateArchiveToggled(template.id, !template.isArchived)) },
-            leadingIcon = { Icon(if(template.isArchived) Icons.Default.Unarchive else Icons.Default.Archive, null) }
+            leadingIcon = { Icon(if (template.isArchived) Icons.Default.Unarchive else Icons.Default.Archive, null) }
         )
         DropdownMenuItem(
             text = { Text(stringResource(R.string.action_move_to_folder)) },
@@ -808,13 +857,23 @@ private sealed interface WorkoutOverlayAction {
 @Composable
 fun CompactTemplateRow(
     templateName: String,
-    dragHandle: @Composable () -> Unit
+    dragHandle: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    isDragging: Boolean = false
 ) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHighest)
+            .height(56.dp)
+            .then(if (isDragging) Modifier.shadow(8.dp, MaterialTheme.shapes.medium) else Modifier),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isDragging) {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            }
+        ),
+        border = if (isDragging) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Row(
             modifier = Modifier

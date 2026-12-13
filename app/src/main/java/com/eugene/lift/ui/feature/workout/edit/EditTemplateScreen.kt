@@ -1,32 +1,60 @@
 package com.eugene.lift.ui.feature.workout.edit
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.*
-import androidx.compose.foundation.ExperimentalFoundationApi
-import com.eugene.lift.ui.feature.workout.active.CompactExerciseRow
-import androidx.compose.runtime.*
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eugene.lift.R
@@ -63,7 +91,7 @@ fun EditTemplateRoute(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun EditTemplateScreen(
     uiState: EditTemplateUiState,
@@ -81,9 +109,6 @@ fun EditTemplateScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { onEvent(EditTemplateUiEvent.ToggleReorderMode) }) {
-                        Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.cd_reorder_exercise))
-                    }
                     Button(
                         onClick = { onEvent(EditTemplateUiEvent.SaveClicked) },
                         enabled = !uiState.isSaving && !uiState.isNameError
@@ -106,7 +131,11 @@ fun EditTemplateScreen(
             )
         }
     ) { innerPadding ->
-        Column(modifier = Modifier.padding(innerPadding).padding(16.dp)) {
+        Column(
+            modifier = Modifier
+                .padding(innerPadding)
+                .padding(16.dp)
+        ) {
             val isNameError = uiState.isNameError
 
             OutlinedTextField(
@@ -118,7 +147,11 @@ fun EditTemplateScreen(
                 isError = isNameError,
                 supportingText = {
                     Text(
-                        text = stringResource(id = R.string.text_field_character_counter, uiState.name.length, MAX_TEMPLATE_NAME_LENGTH),
+                        text = stringResource(
+                            id = R.string.text_field_character_counter,
+                            uiState.name.length,
+                            MAX_TEMPLATE_NAME_LENGTH
+                        ),
                         modifier = Modifier.fillMaxWidth(),
                         textAlign = TextAlign.End,
                         color = if (uiState.name.length > MAX_TEMPLATE_NAME_LENGTH) {
@@ -137,106 +170,73 @@ fun EditTemplateScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             val lazyListState = rememberLazyListState()
-            val dragDropState = rememberDragDropState(lazyListState)
+            val haptic = LocalHapticFeedback.current
+            val currentExercises by rememberUpdatedState(uiState.exercises)
+            val dragDropState = rememberDragDropState(
+                lazyListState = lazyListState,
+                headerCount = 0,
+                itemCount = uiState.exercises.size,
+                onMove = { from, to ->
+                    onEvent(EditTemplateUiEvent.ExercisesReordered(from, to))
+                }
+            )
 
-            Box(modifier = Modifier.weight(1f)) {
-                LazyColumn(
-                    state = lazyListState,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    itemsIndexed(uiState.exercises, key = { _, item -> item.id }) { index, item ->
-                        val isDragging = dragDropState.draggingItemIndex == index
-                        val alpha by animateFloatAsState(if (isDragging) 0.4f else 1f, label = "drag_alpha")
+            LazyColumn(
+                state = lazyListState,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                itemsIndexed(uiState.exercises, key = { _, item -> item.id }) { index, item ->
+                    val isDragging = dragDropState.draggingItemKey == item.id
+                    val containerModifier = if (isDragging) {
+                        Modifier
+                            .fillMaxWidth()
+                            .zIndex(1f)
+                            .graphicsLayer {
+                                translationY = dragDropState.translationYFor(item.id)
+                                scaleX = 1.02f
+                                scaleY = 1.02f
+                            }
+                    } else {
+                        Modifier
+                            .fillMaxWidth()
+                            .animateItem()
+                    }
 
-                        @OptIn(ExperimentalFoundationApi::class)
-                        Box(
-                            modifier = Modifier
-                                .animateItem()
-                                .fillMaxWidth()
-                                .alpha(if (uiState.reorderState.isReorderMode) alpha else 1f)
-                        ) {
-                            if (uiState.reorderState.isReorderMode) {
-                                val dragHandle: @Composable () -> Unit = {
-                                    Icon(
-                                        imageVector = Icons.Default.DragHandle,
-                                        contentDescription = stringResource(R.string.exercise_drag_handle),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .padding(8.dp)
-                                            .pointerInput(index) {
-                                                detectDragGestures(
-                                                    onDragStart = { offset ->
-                                                        dragDropState.onDragStart(index, offset.y)
-                                                    },
-                                                    onDrag = { _, dragAmount ->
-                                                        dragDropState.onDragBy(dragAmount.y)
-                                                    },
-                                                    onDragEnd = {
-                                                        dragDropState.onDragEnd { from, to ->
-                                                            onEvent(EditTemplateUiEvent.ExercisesReordered(from, to))
-                                                        }
-                                                    },
-                                                    onDragCancel = { dragDropState.onDragCancelled() }
-                                                )
-                                            }
-                                    )
+                    val dragHandleModifier = Modifier.pointerInput(item.id) {
+                        detectDragGestures(
+                            onDragStart = {
+                                val currentIndex = currentExercises.indexOfFirst { it.id == item.id }
+                                if (currentIndex >= 0) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                    dragDropState.onDragStart(item.id, currentIndex)
                                 }
-                                CompactExerciseRow(
-                                    exerciseName = item.exercise.name,
-                                    imagePath = item.exercise.imagePath,
-                                    dragHandle = dragHandle
-                                )
-                            } else {
-                                TemplateExerciseRowDraggable(
-                                    item = item,
-                                    isDragging = isDragging,
-                                    onReplace = { onEvent(EditTemplateUiEvent.ExerciseReplaceClicked(index)) },
-                                    onRemove = { onEvent(EditTemplateUiEvent.ExerciseRemoved(item.id)) },
-                                    onConfigChange = { s, r -> onEvent(EditTemplateUiEvent.ExerciseConfigChanged(item.id, s, r)) }
-                                )
-                            }
-                        }
+                            },
+                            onDrag = { change, dragAmount ->
+                                change.consume()
+                                if (dragDropState.onDragBy(dragAmount.y)) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
+                            },
+                            onDragEnd = { dragDropState.onDragEnd() },
+                            onDragCancel = { dragDropState.onDragCancelled() }
+                        )
                     }
-                    // Extra space so FAB doesn't cover last item
-                    item { Spacer(modifier = Modifier.height(80.dp)) }
-                }
 
-                // Floating drag shadow
-                if (dragDropState.isDragging && dragDropState.draggingItemIndex != null) {
-                    val draggedItem = uiState.exercises.getOrNull(dragDropState.draggingItemIndex!!)
-                    if (draggedItem != null) {
-                        val top = dragDropState.itemTopY(dragDropState.draggingItemIndex!!) +
-                                dragDropState.dragOffset
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .graphicsLayer { translationY = top }
-                                .shadow(8.dp)
-                                .alpha(0.85f),
-                            tonalElevation = 8.dp,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            shape = MaterialTheme.shapes.medium
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    Icons.Default.DragHandle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(Modifier.width(8.dp))
-                                Text(draggedItem.exercise.name, style = MaterialTheme.typography.titleSmall)
+                    Box(modifier = containerModifier) {
+                        TemplateExerciseRowDraggable(
+                            item = item,
+                            isDragging = isDragging,
+                            dragHandleModifier = dragHandleModifier,
+                            onReplace = { onEvent(EditTemplateUiEvent.ExerciseReplaceClicked(index)) },
+                            onRemove = { onEvent(EditTemplateUiEvent.ExerciseRemoved(item.id)) },
+                            onConfigChange = { s, r ->
+                                onEvent(EditTemplateUiEvent.ExerciseConfigChanged(item.id, s, r))
                             }
-                        }
+                        )
                     }
                 }
+                item { Spacer(modifier = Modifier.height(80.dp)) }
             }
         }
     }
@@ -246,26 +246,46 @@ fun EditTemplateScreen(
 fun TemplateExerciseRowDraggable(
     item: TemplateExercise,
     isDragging: Boolean,
+    dragHandleModifier: Modifier = Modifier,
     onReplace: () -> Unit,
     onRemove: () -> Unit,
     onConfigChange: (sets: String, reps: String) -> Unit
 ) {
-    val alpha by animateFloatAsState(if (isDragging) 0.4f else 1f, label = "drag_alpha")
-
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .alpha(alpha),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-        border = if (isDragging) BorderStroke(1.dp, MaterialTheme.colorScheme.primary) else null
+            .then(if (isDragging) Modifier.shadow(8.dp, MaterialTheme.shapes.medium) else Modifier),
+        colors = CardDefaults.cardColors(
+            containerColor = if (isDragging) {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerLow
+            }
+        ),
+        border = if (isDragging) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 4.dp),
+                .padding(end = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            Box(
+                modifier = dragHandleModifier.size(48.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.DragHandle,
+                    contentDescription = stringResource(R.string.exercise_drag_handle),
+                    tint = if (isDragging) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(20.dp)
+                )
+            }
             Text(
                 text = item.exercise.name,
                 style = MaterialTheme.typography.bodyMedium,
@@ -274,7 +294,6 @@ fun TemplateExerciseRowDraggable(
                     .weight(1f)
                     .padding(vertical = 12.dp)
             )
-            // Editable Sets and Reps
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(horizontal = 4.dp)
@@ -286,7 +305,7 @@ fun TemplateExerciseRowDraggable(
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    androidx.compose.foundation.text.BasicTextField(
+                    BasicTextField(
                         value = item.targetSets.toString(),
                         onValueChange = { onConfigChange(it, item.targetReps) },
                         textStyle = MaterialTheme.typography.bodyMedium.copy(
@@ -310,7 +329,7 @@ fun TemplateExerciseRowDraggable(
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    androidx.compose.foundation.text.BasicTextField(
+                    BasicTextField(
                         value = item.targetReps,
                         onValueChange = { onConfigChange(item.targetSets.toString(), it) },
                         textStyle = MaterialTheme.typography.bodyMedium.copy(

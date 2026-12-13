@@ -1,7 +1,7 @@
 package com.eugene.lift.ui.feature.workout.active
 
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -30,16 +31,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.eugene.lift.R
+import com.eugene.lift.domain.model.SessionExercise
+import com.eugene.lift.domain.model.WorkoutSet
+import com.eugene.lift.ui.util.DragDropState
 import com.eugene.lift.ui.util.rememberDragDropState
 
 @Composable
@@ -51,7 +58,14 @@ fun WorkoutContent(
     modifier: Modifier = Modifier
 ) {
     val lazyListState = rememberLazyListState()
-    val dragDropState = rememberDragDropState(lazyListState)
+    val dragDropState = rememberDragDropState(
+        lazyListState = lazyListState,
+        headerCount = if (showSessionNote) 1 else 0,
+        itemCount = uiState.exercises.size,
+        onMove = { from, to ->
+            onEvent(ActiveWorkoutUiEvent.ExercisesReordered(from, to))
+        }
+    )
 
     Box(modifier = modifier.fillMaxSize()) {
         WorkoutContentList(
@@ -62,8 +76,6 @@ fun WorkoutContent(
             lazyListState = lazyListState,
             dragDropState = dragDropState
         )
-
-        DraggedExerciseOverlay(uiState = uiState, dragDropState = dragDropState)
     }
 }
 
@@ -73,8 +85,8 @@ private fun WorkoutContentList(
     weightUnitLabel: String,
     onEvent: (ActiveWorkoutUiEvent) -> Unit,
     showSessionNote: Boolean,
-    lazyListState: androidx.compose.foundation.lazy.LazyListState,
-    dragDropState: com.eugene.lift.ui.util.DragDropState
+    lazyListState: LazyListState,
+    dragDropState: DragDropState
 ) {
     LazyColumn(
         state = lazyListState,
@@ -83,11 +95,16 @@ private fun WorkoutContentList(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (showSessionNote) {
-            item { SessionNoteSection(uiState = uiState, onEvent = onEvent) }
+            item(key = "session_note") { SessionNoteSection(uiState = uiState, onEvent = onEvent) }
         }
-        workoutExerciseItems(uiState = uiState, weightUnitLabel = weightUnitLabel, onEvent = onEvent, dragDropState = dragDropState)
-        item { AddExerciseButton(onEvent = onEvent) }
-        item { Spacer(modifier = Modifier.height(80.dp)) }
+        workoutExerciseItems(
+            uiState = uiState,
+            weightUnitLabel = weightUnitLabel,
+            onEvent = onEvent,
+            dragDropState = dragDropState
+        )
+        item(key = "add_exercise") { AddExerciseButton(onEvent = onEvent) }
+        item(key = "bottom_spacer") { Spacer(modifier = Modifier.height(80.dp)) }
     }
 }
 
@@ -96,7 +113,11 @@ private fun SessionNoteSection(
     uiState: ActiveWorkoutUiState,
     onEvent: (ActiveWorkoutUiEvent) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
         Text(text = stringResource(R.string.active_workout_notes_label), style = MaterialTheme.typography.labelMedium)
         CompactTextInput(
             value = uiState.sessionNote ?: "",
@@ -113,50 +134,62 @@ private fun LazyListScope.workoutExerciseItems(
     uiState: ActiveWorkoutUiState,
     weightUnitLabel: String,
     onEvent: (ActiveWorkoutUiEvent) -> Unit,
-    dragDropState: com.eugene.lift.ui.util.DragDropState
+    dragDropState: DragDropState
 ) {
     itemsIndexed(uiState.exercises, key = { _, item -> item.id }) { exIndex, exercise ->
+        val isDragging = dragDropState.draggingItemKey == exercise.id
+        val itemModifier = if (isDragging) {
+            Modifier
+                .zIndex(1f)
+                .graphicsLayer {
+                    translationY = dragDropState.translationYFor(exercise.id)
+                    scaleX = 1.02f
+                    scaleY = 1.02f
+                }
+        } else {
+            Modifier.animateItem()
+        }
+
         WorkoutExerciseItem(
             uiState = uiState,
             exercise = exercise,
             exIndex = exIndex,
+            isDragging = isDragging,
             weightUnitLabel = weightUnitLabel,
             dragDropState = dragDropState,
-            onEvent = onEvent
+            onEvent = onEvent,
+            modifier = itemModifier
         )
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WorkoutExerciseItem(
     uiState: ActiveWorkoutUiState,
-    exercise: com.eugene.lift.domain.model.SessionExercise,
+    exercise: SessionExercise,
     exIndex: Int,
+    isDragging: Boolean,
     weightUnitLabel: String,
-    dragDropState: com.eugene.lift.ui.util.DragDropState,
-    onEvent: (ActiveWorkoutUiEvent) -> Unit
+    dragDropState: DragDropState,
+    onEvent: (ActiveWorkoutUiEvent) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val exerciseHistory = uiState.history[exercise.exercise.id] ?: emptyList()
-    val isDragging = dragDropState.draggingItemIndex == exIndex
-    val alpha by animateFloatAsState(if (isDragging) 0.4f else 1f, label = "drag_alpha")
     val callbacks = buildExerciseCallbacks(exIndex = exIndex, exerciseId = exercise.exercise.id, onEvent = onEvent)
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .animateContentSize()
             .padding(horizontal = 8.dp)
-            .alpha(alpha)
     ) {
         WorkoutExerciseCardBody(
             uiState = uiState,
             exercise = exercise,
             exerciseHistory = exerciseHistory,
+            isDragging = isDragging,
             weightUnitLabel = weightUnitLabel,
             callbacks = callbacks,
-            exIndex = exIndex,
-            dragDropState = dragDropState,
-            onEvent = onEvent
+            dragDropState = dragDropState
         )
     }
 }
@@ -164,23 +197,58 @@ private fun WorkoutExerciseItem(
 @Composable
 private fun WorkoutExerciseCardBody(
     uiState: ActiveWorkoutUiState,
-    exercise: com.eugene.lift.domain.model.SessionExercise,
-    exerciseHistory: List<com.eugene.lift.domain.model.WorkoutSet>,
+    exercise: SessionExercise,
+    exerciseHistory: List<WorkoutSet>,
+    isDragging: Boolean,
     weightUnitLabel: String,
     callbacks: ExerciseCallbacks,
-    exIndex: Int,
-    dragDropState: com.eugene.lift.ui.util.DragDropState,
-    onEvent: (ActiveWorkoutUiEvent) -> Unit
+    dragDropState: DragDropState
 ) {
-    val dragHandle: @Composable () -> Unit = {
-        ExerciseDragHandle(exIndex = exIndex, dragDropState = dragDropState, onEvent = onEvent)
-    }
-
     if (uiState.reorderState.isReorderMode) {
+        val haptic = LocalHapticFeedback.current
+        val currentExercises by rememberUpdatedState(uiState.exercises)
+        val dragModifier = Modifier.pointerInput(exercise.id) {
+            detectDragGestures(
+                onDragStart = {
+                    val currentIndex = currentExercises.indexOfFirst { it.id == exercise.id }
+                    if (currentIndex >= 0) {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        dragDropState.onDragStart(exercise.id, currentIndex)
+                    }
+                },
+                onDrag = { change, dragAmount ->
+                    change.consume()
+                    if (dragDropState.onDragBy(dragAmount.y)) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    }
+                },
+                onDragEnd = { dragDropState.onDragEnd() },
+                onDragCancel = { dragDropState.onDragCancelled() }
+            )
+        }
+
         CompactExerciseRow(
             exerciseName = exercise.exercise.name,
             imagePath = exercise.exercise.imagePath,
-            dragHandle = dragHandle
+            isDragging = isDragging,
+            modifier = dragModifier,
+            dragHandle = {
+                Box(
+                    modifier = Modifier.size(48.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DragHandle,
+                        contentDescription = stringResource(R.string.exercise_drag_handle),
+                        tint = if (isDragging) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+            }
         )
     } else {
         ActiveExerciseCard(
@@ -242,62 +310,12 @@ private class ExerciseEventDispatcher(
 }
 
 @Composable
-private fun ExerciseDragHandle(
-    exIndex: Int,
-    dragDropState: com.eugene.lift.ui.util.DragDropState,
-    onEvent: (ActiveWorkoutUiEvent) -> Unit
-) {
-    val gestureHandler = remember(exIndex, dragDropState, onEvent) {
-        ExerciseReorderGestureHandler(exIndex, dragDropState, onEvent)
-    }
-
-    Icon(
-        imageVector = Icons.Default.DragHandle,
-        contentDescription = stringResource(R.string.exercise_drag_handle),
-        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .size(20.dp)
-            .pointerInput(exIndex) {
-                detectDragGestures(
-                    onDragStart = gestureHandler::onDragStart,
-                    onDrag = gestureHandler::onDrag,
-                    onDragEnd = gestureHandler::onDragEnd,
-                    onDragCancel = gestureHandler::onDragCancel
-                )
-            }
-    )
-}
-
-private class ExerciseReorderGestureHandler(
-    private val exIndex: Int,
-    private val dragDropState: com.eugene.lift.ui.util.DragDropState,
-    private val onEvent: (ActiveWorkoutUiEvent) -> Unit
-) {
-    fun onDragStart(offset: androidx.compose.ui.geometry.Offset) {
-        dragDropState.onDragStart(exIndex, offset.y)
-    }
-
-    fun onDrag(change: androidx.compose.ui.input.pointer.PointerInputChange, dragAmount: androidx.compose.ui.geometry.Offset) {
-        change.consume()
-        dragDropState.onDragBy(dragAmount.y)
-    }
-
-    fun onDragEnd() {
-        dragDropState.onDragEnd { from, to ->
-            onEvent(ActiveWorkoutUiEvent.ExercisesReordered(from, to))
-        }
-    }
-
-    fun onDragCancel() {
-        dragDropState.onDragCancelled()
-    }
-}
-
-@Composable
 private fun AddExerciseButton(onEvent: (ActiveWorkoutUiEvent) -> Unit) {
     OutlinedButton(
         onClick = { onEvent(ActiveWorkoutUiEvent.AddExerciseClicked) },
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp)
     ) {
         Icon(Icons.Default.Add, null)
         Spacer(Modifier.width(8.dp))
@@ -306,63 +324,29 @@ private fun AddExerciseButton(onEvent: (ActiveWorkoutUiEvent) -> Unit) {
 }
 
 @Composable
-private fun DraggedExerciseOverlay(
-    uiState: ActiveWorkoutUiState,
-    dragDropState: com.eugene.lift.ui.util.DragDropState
-) {
-    if (!dragDropState.isDragging || dragDropState.draggingItemIndex == null) return
-
-    val draggedIndex = dragDropState.draggingItemIndex ?: return
-    val draggedExercise = uiState.exercises.getOrNull(draggedIndex) ?: return
-    val top = dragDropState.itemTopY(draggedIndex) + dragDropState.dragOffset
-
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 8.dp)
-            .graphicsLayer { translationY = top }
-            .shadow(8.dp)
-            .alpha(0.85f),
-        tonalElevation = 8.dp,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = MaterialTheme.shapes.medium
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            WorkoutExerciseThumbnail(
-                exerciseName = draggedExercise.exercise.name,
-                imagePath = draggedExercise.exercise.imagePath,
-                size = 36.dp,
-                cornerRadius = 10.dp
-            )
-            Text(
-                text = draggedExercise.exercise.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-}
-
-@Composable
 fun CompactExerciseRow(
     exerciseName: String,
     imagePath: String?,
     dragHandle: @Composable () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isDragging: Boolean = false
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth().height(56.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(56.dp)
+            .then(if (isDragging) Modifier.shadow(8.dp, MaterialTheme.shapes.medium) else Modifier),
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant
+        color = if (isDragging) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        border = if (isDragging) BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary) else null
     ) {
-        androidx.compose.foundation.layout.Row(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+        Row(
+            modifier = Modifier.padding(start = 16.dp, end = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
             WorkoutExerciseThumbnail(
                 exerciseName = exerciseName,

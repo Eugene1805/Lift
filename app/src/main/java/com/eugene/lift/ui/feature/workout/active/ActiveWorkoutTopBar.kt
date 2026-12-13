@@ -10,8 +10,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -20,21 +20,23 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.eugene.lift.R
 
@@ -57,13 +59,13 @@ fun WorkoutTopBar(
         title = {
             Column {
                 Text(stringResource(R.string.active_workout_training), style = MaterialTheme.typography.labelSmall)
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = uiState.sessionName,
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f, fill = false),
                         maxLines = 2,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Surface(
@@ -86,7 +88,25 @@ fun WorkoutTopBar(
         },
         actions = {
             IconButton(onClick = onToggleReorderMode) {
-                Icon(Icons.Default.Menu, contentDescription = stringResource(R.string.cd_reorder_exercise))
+                Icon(
+                    imageVector = if (uiState.reorderState.isReorderMode) {
+                        Icons.Default.Check
+                    } else {
+                        Icons.Default.SwapVert
+                    },
+                    contentDescription = stringResource(
+                        if (uiState.reorderState.isReorderMode) {
+                            R.string.cd_reorder_done
+                        } else {
+                            R.string.cd_reorder_exercise
+                        }
+                    ),
+                    tint = if (uiState.reorderState.isReorderMode) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    }
+                )
             }
             IconButton(onClick = { showMenu = true }) {
                 Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.active_workout_configuration))

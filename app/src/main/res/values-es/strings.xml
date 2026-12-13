@@ -759,6 +759,7 @@
     <string name="cd_settings">Configuración</string>
     <string name="cd_menu">Menú</string>
     <string name="cd_reorder_exercise">Reordenar ejercicio</string>
+    <string name="cd_reorder_done">Terminar ordenamiento</string>
     <string name="cd_archive">Archivar</string>
     <string name="cd_more_options">Más opciones</string>
     <string name="cd_exercise_selected">Ejercicio seleccionado</string>

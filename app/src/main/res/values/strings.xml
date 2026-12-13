@@ -762,6 +762,7 @@
     <string name="cd_settings">Settings</string>
     <string name="cd_menu">Menu</string>
     <string name="cd_reorder_exercise">Reorder exercise</string>
+    <string name="cd_reorder_done">Done reordering</string>
     <string name="cd_archive">Archive</string>
     <string name="cd_more_options">More options</string>
     <string name="cd_exercise_selected">Exercise selected</string>

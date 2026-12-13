@@ -32,19 +32,19 @@ class WorkoutRepositoryImpl @Inject constructor(
         val fromDate = from?.atStartOfDay() ?: LocalDateTime.of(2000, 1, 1, 0, 0)
         val toDate = to?.atTime(LocalTime.MAX) ?: LocalDateTime.of(3000, 12, 31, 23, 59)
 
-        return dao.getHistory(fromDate, toDate).map { list ->
-            // Convertimos desde KG a la preferencia actual
-            list.map { it.toDomain() }
-        }.map { sessions ->
-            // Aplicar conversión de presentación según preferencia actual
-            val unit = currentWeightUnit()
+        return combine(
+            dao.getHistory(fromDate, toDate).map { list -> list.map { it.toDomain() } },
+            settingsRepository.getSettings().map { it.weightUnit }
+        ) { sessions, unit ->
             sessions.map { convertSessionToPreference(it, unit) }
         }
     }
 
     override fun getSessionDetails(id: String): Flow<WorkoutSession?> {
-        return dao.getSessionById(id).map { it?.toDomain() }.map { session ->
-            val unit = currentWeightUnit()
+        return combine(
+            dao.getSessionById(id).map { it?.toDomain() },
+            settingsRepository.getSettings().map { it.weightUnit }
+        ) { session, unit ->
             session?.let { convertSessionToPreference(it, unit) }
         }
     }

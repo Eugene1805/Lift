@@ -2,6 +2,13 @@ package com.eugene.lift.domain.model
 
 import java.time.LocalDate
 
+enum class PrType {
+    WEIGHT,
+    ESTIMATED_1RM,
+    WEIGHT_AND_E1RM,
+    REPS
+}
+
 /**
  * A single data point on the exercise progression line chart.
  * Each point represents the *best set* (highest 1RM-equivalent) performed
@@ -27,7 +34,8 @@ data class PrRecord(
     val date: LocalDate,
     val weight: Double,
     val reps: Int,
-    val sessionName: String
+    val sessionName: String,
+    val prType: PrType = PrType.ESTIMATED_1RM
 )
 
 /**

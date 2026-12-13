@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -69,7 +70,8 @@ fun ProfileHeader(
     currentStreak: Int,
     longestStreak: Int,
     onEditClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    totalWorkouts: Int = profile?.totalWorkouts ?: 0
 ) {
     Card(
         modifier = modifier,
@@ -141,7 +143,7 @@ fun ProfileHeader(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = stringResource(R.string.profile_workouts_count, profile?.totalWorkouts ?: 0),
+                        text = stringResource(R.string.profile_workouts_count, totalWorkouts),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurface
@@ -405,7 +407,12 @@ private fun SimpleBarChart(
     modifier: Modifier = Modifier
 ) {
     val maxValue = data.maxOfOrNull { it.value } ?: 1.0
-    val midValue = maxValue / 2.0
+    val safeMaxValue = if (maxValue > 0.0) maxValue else 1.0
+    val midValue = safeMaxValue / 2.0
+    val maxLabel = metricValueFormatter(safeMaxValue)
+    val rawMidLabel = metricValueFormatter(midValue)
+    val zeroLabel = metricValueFormatter(0.0)
+    val midLabel = if (rawMidLabel == zeroLabel || rawMidLabel == maxLabel) "" else rawMidLabel
 
     val displayData = data.takeLast(8)
 
@@ -421,9 +428,9 @@ private fun SimpleBarChart(
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.End
             ) {
-                ChartScaleText(metricValueFormatter(maxValue), true)
-                ChartScaleText(metricValueFormatter(midValue))
-                ChartScaleText(metricValueFormatter(0.0))
+                ChartScaleText(maxLabel, true)
+                ChartScaleText(midLabel)
+                ChartScaleText(zeroLabel)
             }
 
             Column(
@@ -453,7 +460,8 @@ private fun SimpleBarChart(
                         verticalAlignment = Alignment.Bottom
                     ) {
                         displayData.forEach { point ->
-                            val barHeight = if (maxValue > 0) (point.value / maxValue) else 0.0
+                            val barHeight = if (safeMaxValue > 0) (point.value / safeMaxValue) else 0.0
+                            val barDpHeight = if (point.value > 0.0) (84 * barHeight).dp.coerceAtLeast(4.dp) else 0.dp
 
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -470,8 +478,9 @@ private fun SimpleBarChart(
 
                                 Box(
                                     modifier = Modifier
+                                        .widthIn(max = 44.dp)
                                         .fillMaxWidth()
-                                        .height((84 * barHeight).dp.coerceAtLeast(4.dp))
+                                        .height(barDpHeight)
                                         .background(
                                             color = MaterialTheme.colorScheme.primary,
                                             shape = MaterialTheme.shapes.small

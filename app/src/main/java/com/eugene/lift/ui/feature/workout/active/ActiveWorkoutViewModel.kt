@@ -421,11 +421,12 @@ class ActiveWorkoutViewModel @Inject constructor(
                         return@launch
                     }
 
-                    val prSet = getPersonalRecordUseCase(exercise.exercise.id, measureType)
-                    val previousPerformance = prSet?.let { previousSet ->
-                        exercisePerformanceEvaluator.performanceValue(previousSet, measureType)
-                    } ?: 0.0
-                    val isPr = currentPerformance > previousPerformance
+                    val baseline = getPersonalRecordUseCase.getBaseline(exercise.exercise.id, measureType)
+                    val isPr = exercisePerformanceEvaluator.evaluateSetAgainstBaseline(
+                        set = completedSet,
+                        baseline = baseline,
+                        measureType = measureType
+                    ) != null
                     _effects.emit(
                         ActiveWorkoutEffect.ShowExerciseSnackbar(
                             name = exercise.exercise.name,

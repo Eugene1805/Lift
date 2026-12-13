@@ -719,6 +719,10 @@
     <string name="profile_done">Listo</string>
 
     <string name="profile_personal_record">Récord personal</string>
+    <string name="pr_type_weight">PR de peso</string>
+    <string name="pr_type_e1rm">PR de e1RM</string>
+    <string name="pr_type_weight_and_e1rm">PR de peso y e1RM</string>
+    <string name="pr_type_reps">PR de reps</string>
     <string name="profile_pr_history">Historial de PR</string>
     <string name="profile_stop_tracking">Dejar de registrar</string>
     <string name="profile_streak_best">Mejor: %1$d</string>

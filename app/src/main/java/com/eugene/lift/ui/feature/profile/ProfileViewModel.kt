@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eugene.lift.domain.model.Exercise
 import com.eugene.lift.domain.model.ExerciseProgression
-import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.UserProfile
+import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutSession
 import com.eugene.lift.domain.repository.SettingsRepository
 import com.eugene.lift.domain.repository.WorkoutRepository
@@ -20,11 +20,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.temporal.TemporalAdjusters
-import java.util.Locale
 import javax.inject.Inject
 
 /**
@@ -63,6 +59,7 @@ data class ProfileUiState(
     val stats: ProfileStats = ProfileStats(),
     val currentStreak: Int = 0,
     val longestStreak: Int = 0,
+    val totalWorkouts: Int = 0,
     // Exercise progression
     val progressions: List<ExerciseProgression> = emptyList(),
     val allExercises: List<Exercise> = emptyList(),
@@ -77,7 +74,8 @@ class ProfileViewModel @Inject constructor(
     private val workoutRepository: WorkoutRepository,
     private val getExercisesUseCase: GetExercisesUseCase,
     private val getExerciseProgressionUseCase: GetExerciseProgressionUseCase,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val statsCalculator: ProfileStatsCalculator
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -151,24 +149,20 @@ class ProfileViewModel @Inject constructor(
      * tracked are being observed. Cancelled jobs clean up automatically.
      */
     private fun refreshProgressionObservers(trackedIds: List<String>) {
-        // Cancel jobs for exercises that have been un-tracked
         val toRemove = progressionJobs.keys - trackedIds.toSet()
         toRemove.forEach { id ->
             progressionJobs.remove(id)?.cancel()
         }
-        // Remove progressions for un-tracked exercises from state
         if (toRemove.isNotEmpty()) {
             _uiState.value = _uiState.value.copy(
                 progressions = _uiState.value.progressions.filter { it.exerciseId in trackedIds }
             )
         }
 
-        // Start new jobs for newly tracked exercises
         trackedIds.forEach { exerciseId ->
             if (progressionJobs.containsKey(exerciseId)) return@forEach
             progressionJobs[exerciseId] = viewModelScope.launch {
                 val exercises = _uiState.value.allExercises.ifEmpty {
-                    // Wait for exercises to load if not yet available
                     getExercisesUseCase(com.eugene.lift.domain.usecase.exercise.ExerciseFilter()).first()
                 }
                 val exercise = exercises.firstOrNull { it.id == exerciseId } ?: return@launch
@@ -231,131 +225,13 @@ class ProfileViewModel @Inject constructor(
     private fun calculateStats() {
         val range = _uiState.value.selectedTimeRange
         val now = LocalDate.now()
-
-        val sessions = when (range) {
-            TimeRange.WEEK -> {
-                val start = now.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-                allSessions.filter { it.date.toLocalDate() >= start }
-            }
-            TimeRange.MONTH -> {
-                val start = now.minusMonths(1)
-                allSessions.filter { it.date.toLocalDate() >= start }
-            }
-            TimeRange.THREE_MONTHS -> {
-                val start = now.minusMonths(3)
-                allSessions.filter { it.date.toLocalDate() >= start }
-            }
-            TimeRange.SIX_MONTHS -> {
-                val start = now.minusMonths(6)
-                allSessions.filter { it.date.toLocalDate() >= start }
-            }
-            TimeRange.YEAR -> {
-                val start = now.minusYears(1)
-                allSessions.filter { it.date.toLocalDate() >= start }
-            }
-            TimeRange.ALL_TIME -> allSessions
-        }
-
-        val groupedByWeek = sessions.groupBy { session ->
-            session.date.toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        }
-
-        val sortedWeeks = groupedByWeek.entries.sortedBy { it.key }
-        val weekLabelFmt = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
-
-        val durationData = sortedWeeks.map { (weekStart, weekSessions) ->
-            val totalMinutes = weekSessions.sumOf { it.durationSeconds } / 60.0
-            HistogramDataPoint(label = weekStart.format(weekLabelFmt), value = totalMinutes)
-        }
-
-        val volumeData = sortedWeeks.map { (weekStart, weekSessions) ->
-            val totalVolume = weekSessions.sumOf { session ->
-                session.exercises.flatMap { it.sets }
-                    .filter { it.completed }
-                    .sumOf { it.weight * it.reps }
-            }
-            HistogramDataPoint(label = weekStart.format(weekLabelFmt), value = totalVolume)
-        }
-
-        val repsData = sortedWeeks.map { (weekStart, weekSessions) ->
-            val totalReps = weekSessions.sumOf { session ->
-                session.exercises.flatMap { it.sets }
-                    .filter { it.completed }
-                    .sumOf { it.reps }
-            }
-            HistogramDataPoint(label = weekStart.format(weekLabelFmt), value = totalReps.toDouble())
-        }
-
-        val workoutsPerWeek = sortedWeeks.map { (weekStart, weekSessions) ->
-            HistogramDataPoint(label = weekStart.format(weekLabelFmt), value = weekSessions.size.toDouble())
-        }
-
-        val avgWorkoutsPerWeek = if (groupedByWeek.isNotEmpty()) {
-            sessions.size.toDouble() / groupedByWeek.size
-        } else 0.0
-
         val workoutDays = allSessions.map { it.date.toLocalDate() }.toSet()
 
         _uiState.value = _uiState.value.copy(
-            stats = ProfileStats(
-                durationData = durationData,
-                volumeData = volumeData,
-                repsData = repsData,
-                workoutsPerWeek = workoutsPerWeek,
-                averageWorkoutsPerWeek = avgWorkoutsPerWeek
-            ),
-            currentStreak = calculateCurrentWeekStreak(workoutDays, now),
-            longestStreak = calculateLongestWeekStreak(workoutDays)
+            stats = statsCalculator.calculateStats(allSessions, range, now),
+            currentStreak = statsCalculator.calculateCurrentWeekStreak(workoutDays, now),
+            longestStreak = statsCalculator.calculateLongestWeekStreak(workoutDays),
+            totalWorkouts = allSessions.size
         )
-    }
-
-    private fun calculateCurrentWeekStreak(
-        workoutDays: Set<LocalDate>,
-        today: LocalDate
-    ): Int {
-        if (workoutDays.isEmpty()) return 0
-
-        val weekStarts = workoutDays
-            .map { it.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
-            .toSet()
-
-        val currentWeekStart = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
-        var cursor = if (weekStarts.contains(currentWeekStart)) {
-            currentWeekStart
-        } else {
-            weekStarts.maxOrNull() ?: return 0
-        }
-
-        var streak = 0
-        while (weekStarts.contains(cursor)) {
-            streak += 1
-            cursor = cursor.minusWeeks(1)
-        }
-        return streak
-    }
-
-    private fun calculateLongestWeekStreak(workoutDays: Set<LocalDate>): Int {
-        if (workoutDays.isEmpty()) return 0
-
-        val weekStarts = workoutDays
-            .map { it.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) }
-            .toSet()
-            .sorted()
-
-        var best = 0
-        var current = 0
-        var previous: LocalDate? = null
-
-        for (weekStart in weekStarts) {
-            current = when {
-                previous == null -> 1
-                weekStart == previous.plusWeeks(1) -> current + 1
-                else -> 1
-            }
-            if (current > best) best = current
-            previous = weekStart
-        }
-
-        return best
     }
 }

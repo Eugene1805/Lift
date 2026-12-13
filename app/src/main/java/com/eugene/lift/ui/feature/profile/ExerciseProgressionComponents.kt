@@ -68,6 +68,7 @@ import com.eugene.lift.domain.model.Exercise
 import com.eugene.lift.domain.model.ExerciseProgression
 import com.eugene.lift.domain.model.MeasureType
 import com.eugene.lift.domain.model.PrRecord
+import com.eugene.lift.domain.model.PrType
 import com.eugene.lift.domain.model.ProgressionDataPoint
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.usecase.exercise.GetExerciseProgressionUseCase
@@ -249,6 +250,14 @@ private fun ExerciseProgressionDetail(
     }
 }
 
+@Composable
+private fun prTypeLabel(prType: PrType): String = when (prType) {
+    PrType.WEIGHT -> stringResource(R.string.pr_type_weight)
+    PrType.ESTIMATED_1RM -> stringResource(R.string.pr_type_e1rm)
+    PrType.WEIGHT_AND_E1RM -> stringResource(R.string.pr_type_weight_and_e1rm)
+    PrType.REPS -> stringResource(R.string.pr_type_reps)
+}
+
 // ── PR badge ─────────────────────────────────────────────────────────────────
 
 @Composable
@@ -274,7 +283,7 @@ private fun PrBadge(pr: PrRecord, weightUnit: WeightUnit) {
         Spacer(modifier = Modifier.width(8.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = stringResource(R.string.profile_personal_record),
+                text = "${stringResource(R.string.profile_personal_record)} · ${prTypeLabel(pr.prType)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
@@ -674,7 +683,7 @@ private fun PrHistoryRow(record: PrRecord, weightUnit: WeightUnit, rank: Int) {
                 )
             }
             Text(
-                text = record.sessionName,
+                text = "${record.sessionName} · ${prTypeLabel(record.prType)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

@@ -3,14 +3,15 @@ package com.eugene.lift.domain.usecase.workout
 import com.eugene.lift.core.util.SafeExecutor
 import com.eugene.lift.domain.error.AppError
 import com.eugene.lift.domain.error.AppResult
+import com.eugene.lift.domain.model.MeasureType
 import com.eugene.lift.domain.model.SessionExercise
+import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutCompletionSummary
 import com.eugene.lift.domain.model.WorkoutSession
 import com.eugene.lift.domain.model.WorkoutSet
+import com.eugene.lift.domain.repository.SettingsRepository
 import com.eugene.lift.domain.repository.UserProfileRepository
 import com.eugene.lift.domain.repository.WorkoutRepository
-import com.eugene.lift.domain.model.WeightUnit
-import com.eugene.lift.domain.repository.SettingsRepository
 import com.eugene.lift.domain.util.ExercisePerformanceEvaluator
 import com.eugene.lift.domain.util.WeightConverter
 import kotlinx.coroutines.flow.first
@@ -55,61 +56,57 @@ class FinishWorkoutUseCase @Inject constructor(
     private suspend fun processExercises(
         exercises: List<SessionExercise>
     ): List<SessionExercise> {
-        return exercises
-            .map { processExercise(it) }
-            .map { exercise -> exercise.copy(sets = exercise.sets.filter { it.completed }) }
+        val completedExercises = exercises
+            .map { exercise -> exercise.copy(sets = exercise.sets.filter { it.completed }.map { it.copy(isPr = false) }) }
             .filter { it.sets.isNotEmpty() }
+
+        if (completedExercises.isEmpty()) return emptyList()
+
+        val winningSetIdByExerciseId = resolveWinningSetIdsByExercise(completedExercises)
+
+        return completedExercises.map { exercise ->
+            val winningSetId = winningSetIdByExerciseId[exercise.exercise.id]
+            if (winningSetId == null) {
+                exercise
+            } else {
+                exercise.copy(
+                    sets = exercise.sets.map { set ->
+                        if (set.id == winningSetId) set.copy(isPr = true) else set
+                    }
+                )
+            }
+        }
     }
 
-    private suspend fun processExercise(
-        exercise: SessionExercise
-    ): SessionExercise {
-        val measureType = exercise.exercise.measureType
-        if (!performanceEvaluator.supportsPrTracking(measureType)) {
-            return exercise
+    private suspend fun resolveWinningSetIdsByExercise(
+        completedExercises: List<SessionExercise>
+    ): Map<String, String> {
+        val winners = mutableMapOf<String, String>()
+        val grouped = completedExercises.groupBy { it.exercise.id }
+
+        for ((exerciseId, slots) in grouped) {
+            val measureType = slots.first().exercise.measureType
+            if (!performanceEvaluator.supportsPrTracking(measureType)) continue
+
+            val combinedSets = slots.flatMap { it.sets }
+            val previousSets = getPreviousCompletedSets(exerciseId)
+            val baseline = performanceEvaluator.buildBaseline(previousSets, measureType) ?: continue
+            val evaluation = performanceEvaluator.evaluateSessionPr(combinedSets, baseline, measureType) ?: continue
+
+            winners[exerciseId] = evaluation.winningSet.id
         }
-
-        val sessionBestValue = performanceEvaluator.bestCompletedValue(exercise.sets, measureType)
-        if (sessionBestValue <= 0.0) {
-            return exercise
-        }
-
-        val previousBestValue = getPreviousRecordValue(exercise)
-        if (sessionBestValue <= previousBestValue) return exercise
-
-        return exercise.copy(
-            sets = markPrSets(exercise.sets, sessionBestValue, measureType)
-        )
+        return winners
     }
 
-    private suspend fun getPreviousRecordValue(
-        exercise: SessionExercise
-    ): Double {
-        val measureType = exercise.exercise.measureType
-        return repository.getExerciseHistory(exercise.exercise.id)
+    private suspend fun getPreviousCompletedSets(exerciseId: String): List<WorkoutSet> {
+        return repository.getExerciseHistory(exerciseId)
             .first()
             .flatMap { session ->
-                session.exercises.filter { sessionExercise ->
-                    sessionExercise.exercise.id == exercise.exercise.id
-                }
+                session.exercises
+                    .filter { sessionExercise -> sessionExercise.exercise.id == exerciseId }
+                    .flatMap { sessionExercise -> sessionExercise.sets }
             }
-            .maxOfOrNull { sessionExercise ->
-                performanceEvaluator.bestCompletedValue(sessionExercise.sets, measureType)
-            } ?: 0.0
-    }
-
-    private fun markPrSets(
-        sets: List<WorkoutSet>,
-        prValue: Double,
-        measureType: com.eugene.lift.domain.model.MeasureType
-    ): List<WorkoutSet> {
-        return sets.map { set ->
-            if (set.completed && performanceEvaluator.matchesPerformance(set, prValue, measureType)) {
-                set.copy(isPr = true)
-            } else {
-                set
-            }
-        }
+            .filter { it.completed }
     }
 
     private fun buildCompletionSummary(
@@ -124,6 +121,11 @@ class FinishWorkoutUseCase @Inject constructor(
             WeightUnit.KG -> totalVolume
             WeightUnit.LBS -> WeightConverter.lbsToKg(totalVolume)
         }
+        val exercisePrCount = session.exercises
+            .filter { ex -> ex.sets.any { it.completed && it.isPr } }
+            .map { it.exercise.id }
+            .distinct()
+            .count()
 
         return WorkoutCompletionSummary(
             workoutName = session.name,
@@ -133,12 +135,11 @@ class FinishWorkoutUseCase @Inject constructor(
             totalVolume = totalVolume,
             totalVolumeKg = totalVolumeKg,
             weightUnit = unit,
-            personalRecordCount = completedSets.count { it.isPr }
+            personalRecordCount = exercisePrCount
         )
     }
 
     private suspend fun recordUserStats(summary: WorkoutCompletionSummary) {
-
         val profile = userProfileRepository.getCurrentProfileOnce() ?: return
 
         userProfileRepository.recordWorkoutCompleted(

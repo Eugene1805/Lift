@@ -98,7 +98,7 @@ fun HistoryRoute(
     viewModel: HistoryViewModel = hiltViewModel(),
     profileViewModel: ProfileViewModel = hiltViewModel()
 ) {
-    val historyItems by viewModel.historyItems.collectAsStateWithLifecycle()
+    val feedState by viewModel.feedState.collectAsStateWithLifecycle()
     val userSettings by viewModel.userSettings.collectAsStateWithLifecycle()
     val profileUiState by profileViewModel.uiState.collectAsStateWithLifecycle()
 
@@ -114,7 +114,8 @@ fun HistoryRoute(
     }
 
     HistoryScreen(
-        historyItems = historyItems,
+        historyItems = feedState.items,
+        isHistoryLoading = feedState.isLoading,
         userSettings = userSettings,
         profileUiState = profileUiState,
         profileActions = profileActions,
@@ -130,6 +131,7 @@ fun HistoryRoute(
 fun HistoryScreen(
     historyItems: List<HistoryUiItem>,
     userSettings: UserSettings,
+    isHistoryLoading: Boolean = false,
     profileUiState: ProfileUiState = ProfileUiState(isLoading = false),
     profileActions: HistoryProfileActions = HistoryProfileActions(),
     onSessionClick: (String) -> Unit,
@@ -160,6 +162,7 @@ fun HistoryScreen(
         profileUiState = profileUiState,
         profileActions = profileActions,
         historyItems = historyItems,
+        isHistoryLoading = isHistoryLoading,
         userSettings = userSettings,
         listState = listState,
         onSessionClick = onSessionClick,
@@ -175,6 +178,7 @@ private fun HistoryScaffold(
     profileUiState: ProfileUiState,
     profileActions: HistoryProfileActions,
     historyItems: List<HistoryUiItem>,
+    isHistoryLoading: Boolean,
     userSettings: UserSettings,
     listState: LazyListState,
     onSessionClick: (String) -> Unit,
@@ -196,6 +200,7 @@ private fun HistoryScaffold(
             profileUiState = profileUiState,
             profileActions = profileActions,
             historyItems = historyItems,
+            isHistoryLoading = isHistoryLoading,
             userSettings = userSettings,
             listState = listState,
             innerPadding = innerPadding,
@@ -276,6 +281,7 @@ private fun HistoryContent(
     profileUiState: ProfileUiState,
     profileActions: HistoryProfileActions,
     historyItems: List<HistoryUiItem>,
+    isHistoryLoading: Boolean,
     userSettings: UserSettings,
     listState: LazyListState,
     innerPadding: PaddingValues,
@@ -300,7 +306,7 @@ private fun HistoryContent(
             )
         }
 
-        if (historyItems.isEmpty()) {
+        if (!isHistoryLoading && historyItems.isEmpty()) {
             item(key = "history_empty", contentType = "history_empty") {
                 HistoryEmptyState(modifier = Modifier.padding(vertical = 8.dp))
             }
@@ -341,7 +347,8 @@ private fun HistoryPrefixSlotItem(
                 currentStreak = profileUiState.currentStreak,
                 longestStreak = profileUiState.longestStreak,
                 onEditClick = profileActions.onEditProfileClick,
-                modifier = cardModifier
+                modifier = cardModifier,
+                totalWorkouts = profileUiState.totalWorkouts
             )
         }
         HistoryPrefixSlot.PROFILE_HISTOGRAM -> {
@@ -451,7 +458,7 @@ fun HistorySessionCard(
         stringResource(R.string.unit_kg)
     }
     val prCount = remember(session.exercises) {
-        session.exercises.flatMap { it.sets }.count { it.isPr }
+        session.exercises.count { ex -> ex.sets.any { it.isPr } }
     }
     val repsLabel = stringResource(R.string.unit_reps)
 

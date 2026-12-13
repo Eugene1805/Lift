@@ -124,6 +124,10 @@
     <string name="profile_done">Done</string>
 
     <string name="profile_personal_record">Personal record</string>
+    <string name="pr_type_weight">Weight PR</string>
+    <string name="pr_type_e1rm">e1RM PR</string>
+    <string name="pr_type_weight_and_e1rm">Weight &amp; e1RM PR</string>
+    <string name="pr_type_reps">Reps PR</string>
     <string name="profile_pr_history">PR history</string>
     <string name="profile_stop_tracking">Stop tracking</string>
     <string name="profile_streak_best">Best: %1$d</string>

@@ -378,7 +378,7 @@ private fun buildSessionSummary(session: WorkoutSession, userSettings: UserSetti
     }
     val dateText = session.date.format(DateTimeFormatter.ofPattern("EEE, MMM d • HH:mm"))
     val durationText = formatDurationSimple(session.durationSeconds)
-    val prCount = session.exercises.flatMap { it.sets }.count { it.isPr }
+    val prCount = session.exercises.count { ex -> ex.sets.any { it.isPr } }
     val totalVolume = session.exercises.flatMap { it.sets }
         .filter { it.completed }
         .sumOf { it.weight * it.reps }

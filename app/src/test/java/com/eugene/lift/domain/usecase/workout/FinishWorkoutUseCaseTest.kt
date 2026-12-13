@@ -105,7 +105,7 @@ class FinishWorkoutUseCaseTest {
         assertEquals(453.6, summary.totalVolumeKg, 0.001)
         assertEquals(1, summary.completedExerciseCount)
         assertEquals(1, summary.completedSetCount)
-        assertEquals(1, summary.personalRecordCount)
+        assertEquals(0, summary.personalRecordCount)
     }
 
     @Test
@@ -192,7 +192,7 @@ class FinishWorkoutUseCaseTest {
     }
 
     @Test
-    fun `invoke marks PR for first ever set of exercise`() = runTest {
+    fun `invoke does not mark PR for first ever set of exercise`() = runTest {
         // GIVEN - No previous record
         val session = createSessionWithSet(weight = 50.0, completed = true)
 
@@ -205,7 +205,7 @@ class FinishWorkoutUseCaseTest {
 
         val savedSession = slot.captured
         val savedSet = savedSession.exercises.first().sets.first()
-        assertTrue("First set ever should be marked as PR", savedSet.isPr)
+        assertFalse("First set ever should establish baseline without PR", savedSet.isPr)
     }
 
     @Test
@@ -244,7 +244,7 @@ class FinishWorkoutUseCaseTest {
     }
 
     @Test
-    fun `invoke marks all sets with PR weight when multiple sets achieve same max weight`() = runTest {
+    fun `invoke marks only one PR set when multiple sets achieve same max weight`() = runTest {
         // GIVEN - Two sets with same max weight
         val sets = listOf(
             createSet(weight = 100.0, completed = true), // PR
@@ -275,11 +275,19 @@ class FinishWorkoutUseCaseTest {
 
         assertTrue("First 100kg set should be PR", savedSets[0].isPr)
         assertFalse("90kg set should NOT be PR", savedSets[1].isPr)
-        assertTrue("Second 100kg set should also be PR", savedSets[2].isPr)
+        assertFalse("Second tied 100kg set should NOT add another PR", savedSets[2].isPr)
     }
 
     @Test
     fun `invoke does not mark incomplete sets as PR`() = runTest {
+        every { repository.getExerciseHistory("exercise-1") } returns flowOf(
+            listOf(
+                createHistorySession(
+                    exercise = sampleExercise,
+                    sets = listOf(createSet(weight = 70.0, completed = true))
+                )
+            )
+        )
         // GIVEN
         val sets = listOf(
             createSet(weight = 100.0, completed = false), // Not completed
@@ -502,6 +510,54 @@ class FinishWorkoutUseCaseTest {
 
         val savedSet = slot.captured.exercises.first().sets.first()
         assertFalse("Lower e1RM should not be marked as PR", savedSet.isPr)
+    }
+
+    @Test
+    fun `invoke marks Weight PR when lifting heavier weight even with lower e1RM`() = runTest {
+        val session = createSessionWithSet(weight = 95.0, completed = true, reps = 1)
+        every { repository.getExerciseHistory("exercise-1") } returns flowOf(
+            listOf(
+                createHistorySession(
+                    exercise = sampleExercise,
+                    sets = listOf(createSet(weight = 60.0, completed = true, reps = 20))
+                )
+            )
+        )
+
+        val result = useCase(session)
+
+        val slot = slot<WorkoutSession>()
+        coVerify { repository.saveSession(capture(slot)) }
+        assertTrue(slot.captured.exercises.first().sets.first().isPr)
+        assertEquals(1, (result as AppResult.Success).data.personalRecordCount)
+    }
+
+    @Test
+    fun `invoke awards at most one PR when same exercise appears twice in workout`() = runTest {
+        val session = createSampleSession(LocalDateTime.now()).copy(
+            exercises = listOf(
+                createSessionExercise(listOf(createSet(weight = 80.0, completed = true, reps = 8)), sampleExercise)
+                    .copy(id = "slot-1"),
+                createSessionExercise(listOf(createSet(weight = 95.0, completed = true, reps = 8)), sampleExercise)
+                    .copy(id = "slot-2")
+            )
+        )
+        every { repository.getExerciseHistory("exercise-1") } returns flowOf(
+            listOf(
+                createHistorySession(
+                    exercise = sampleExercise,
+                    sets = listOf(createSet(weight = 75.0, completed = true, reps = 8))
+                )
+            )
+        )
+
+        val result = useCase(session)
+
+        val slot = slot<WorkoutSession>()
+        coVerify { repository.saveSession(capture(slot)) }
+        assertFalse(slot.captured.exercises[0].sets.first().isPr)
+        assertTrue(slot.captured.exercises[1].sets.first().isPr)
+        assertEquals(1, (result as AppResult.Success).data.personalRecordCount)
     }
 
     // Helper methods

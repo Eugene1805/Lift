@@ -23,6 +23,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eugene.lift.R
+import com.eugene.lift.domain.model.Exercise
 import com.eugene.lift.ui.components.exerciseillustration.ExerciseHeroMedia
 
 @Composable
@@ -52,13 +55,14 @@ fun ExerciseDetailRoute(
             when (event) {
                 ExerciseDetailUiEvent.BackClicked -> onNavigateBack()
                 ExerciseDetailUiEvent.EditClicked -> uiState.exercise?.let { onEditClick(it.id) }
+                is ExerciseDetailUiEvent.TabSelected -> Unit
             }
             viewModel.onEvent(event)
         }
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExerciseDetailScreen(
     uiState: ExerciseDetailUiState,
@@ -122,56 +126,107 @@ fun ExerciseDetailScreen(
         Column(
             modifier = Modifier
                 .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
+                .fillMaxSize()
         ) {
-            ExerciseHeroMedia(
-                imagePath = state.imagePath,
-                contentDescription = state.name,
-                modifier = Modifier.fillMaxWidth()
+            ExerciseDetailTabs(
+                selectedTab = uiState.selectedTab,
+                onTabSelected = { onEvent(ExerciseDetailUiEvent.TabSelected(it)) }
             )
 
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(R.string.exercise_detail_details),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+            when (uiState.selectedTab) {
+                ExerciseDetailTab.ABOUT -> ExerciseAboutTab(
+                    exercise = state,
+                    modifier = Modifier.weight(1f)
                 )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SuggestionChip(
-                        onClick = {},
-                        label = { Text(stringResource(state.category.labelRes)) },
-                        colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                            labelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    )
-                    state.bodyParts.forEach { part ->
-                        SuggestionChip(
-                            onClick = {},
-                            label = { Text(stringResource(part.labelRes)) }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    stringResource(R.string.exercise_detail_instructions),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Text(
-                    text = state.instructions.ifBlank { stringResource(R.string.exercise_detail_no_instructions) },
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
+                ExerciseDetailTab.HISTORY -> ExerciseHistoryTab(
+                    entries = uiState.historyEntries,
+                    measureType = state.measureType,
+                    weightUnit = uiState.weightUnit,
+                    distanceUnit = uiState.distanceUnit,
+                    modifier = Modifier.weight(1f)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun ExerciseDetailTabs(
+    selectedTab: ExerciseDetailTab,
+    onTabSelected: (ExerciseDetailTab) -> Unit
+) {
+    TabRow(selectedTabIndex = selectedTab.ordinal) {
+        Tab(
+            selected = selectedTab == ExerciseDetailTab.ABOUT,
+            onClick = { onTabSelected(ExerciseDetailTab.ABOUT) },
+            text = { Text(stringResource(R.string.exercise_detail_tab_about)) }
+        )
+        Tab(
+            selected = selectedTab == ExerciseDetailTab.HISTORY,
+            onClick = { onTabSelected(ExerciseDetailTab.HISTORY) },
+            text = { Text(stringResource(R.string.exercise_detail_tab_history)) }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExerciseAboutTab(
+    exercise: Exercise,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        ExerciseHeroMedia(
+            imagePath = exercise.imagePath,
+            contentDescription = exercise.name,
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                stringResource(R.string.exercise_detail_details),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SuggestionChip(
+                    onClick = {},
+                    label = { Text(stringResource(exercise.category.labelRes)) },
+                    colors = SuggestionChipDefaults.suggestionChipColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        labelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                )
+                exercise.bodyParts.forEach { part ->
+                    SuggestionChip(
+                        onClick = {},
+                        label = { Text(stringResource(part.labelRes)) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Text(
+                stringResource(R.string.exercise_detail_instructions),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Text(
+                text = exercise.instructions.ifBlank { stringResource(R.string.exercise_detail_no_instructions) },
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
         }
     }
 }

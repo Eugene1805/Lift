@@ -439,6 +439,14 @@
     <string name="exercise_detail_details">Detalles</string>
     <string name="exercise_detail_instructions">Instrucciones</string>
     <string name="exercise_detail_no_instructions">Sin instrucciones disponibles.</string>
+    <string name="exercise_detail_tab_about">Detalles</string>
+    <string name="exercise_detail_tab_history">Historial</string>
+    <string name="exercise_history_empty_title">Sin historial aún</string>
+    <string name="exercise_history_empty_subtitle">Registra una serie de este ejercicio en un entrenamiento para ver aquí tus pesos y repeticiones.</string>
+    <string name="exercise_history_sessions_label">Sesiones</string>
+    <string name="exercise_history_best_label">Mejor</string>
+    <string name="exercise_history_sets_label">Series</string>
+    <string name="exercise_history_set_number">Serie %1$d</string>
     <string name="action_back">Atrás</string>
     <string name="action_save">Guardar</string>
     <string name="text_field_character_counter">%1$d / %2$d</string>

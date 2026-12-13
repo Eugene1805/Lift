@@ -635,6 +635,10 @@
     <string name="settings_effort_metric_label">Effort Metric</string>
     <string name="settings_effort_metric_subtitle">Show RPE, RIR, or hide the effort column in workouts</string>
     <string name="settings_auto_timer_subtitle">Start rest timer automatically after completing a set</string>
+    <string name="settings_summary_data">Export or import JSON backup</string>
+    <string name="settings_summary_about">Version %1$s · Contact</string>
+    <string name="settings_summary_auto_timer_on">Auto-timer on</string>
+    <string name="settings_summary_auto_timer_off">Auto-timer off</string>
     <string name="exit_workout_title">Exit Workout?</string>
     <string name="exit_workout_message">Are you sure you want to exit? Your progress will be lost.</string>
     <string name="exit_workout_confirm">Exit</string>

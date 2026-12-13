@@ -371,7 +371,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_shrugs_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_shrugs),
                 bodyParts = listOf(BodyPart.TRAPS, BodyPart.NECK)
             ),
 
@@ -391,7 +391,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_lunges_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_lunges),
                 bodyParts = listOf(BodyPart.QUADRICEPS, BodyPart.GLUTES, BodyPart.HAMSTRINGS)
             ),
             Exercise(
@@ -502,7 +502,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.CARDIO,
                 measureType = MeasureType.DISTANCE_TIME,
                 instructions = context.getString(R.string.seed_rowing_machine_desc),
-                imagePath = imageFor(context, R.string.seed_glute_bridge),
+                imagePath = imageFor(context, R.string.seed_rowing_machine),
                 bodyParts = listOf(BodyPart.CARDIO, BodyPart.FULL_BODY)
             ),
 
@@ -513,7 +513,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_dumbbell_pullover_desc),
-                imagePath = imageFor(context, R.string.seed_bicycle_crunch),
+                imagePath = imageFor(context, R.string.seed_dumbbell_pullover),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.CHEST)
             ),
             Exercise(
@@ -553,7 +553,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_concentration_curl_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_concentration_curl),
                 bodyParts = listOf(BodyPart.BICEPS)
             ),
 
@@ -564,7 +564,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BARBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_decline_bench_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_decline_bench),
                 bodyParts = listOf(BodyPart.CHEST, BodyPart.TRICEPS, BodyPart.FRONT_DELTS)
             ),
 
@@ -748,7 +748,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_single_arm_row_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_single_arm_row),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.TRAPS, BodyPart.REAR_DELTS, BodyPart.BICEPS, BodyPart.CORE)
             ),
             Exercise(
@@ -757,7 +757,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_single_leg_press_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_single_leg_press),
                 bodyParts = listOf(BodyPart.QUADRICEPS, BodyPart.GLUTES, BodyPart.HAMSTRINGS)
             ),
 
@@ -779,7 +779,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BARBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_good_morning_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_good_morning),
                 bodyParts = listOf(BodyPart.HAMSTRINGS, BodyPart.GLUTES, BodyPart.LOWER_BACK)
             ),
             Exercise(
@@ -788,7 +788,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BARBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_rack_pull_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_rack_pull),
                 bodyParts = listOf(BodyPart.TRAPS, BodyPart.LOWER_BACK, BodyPart.GLUTES, BodyPart.HAMSTRINGS)
             ),
 
@@ -819,7 +819,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_neck_extension_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_neck_extension),
                 bodyParts = listOf(BodyPart.NECK)
             ),
             Exercise(
@@ -828,7 +828,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_neck_curl_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_neck_curl),
                 bodyParts = listOf(BodyPart.NECK)
             ),
 
@@ -848,7 +848,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BODYWEIGHT,
                 measureType = MeasureType.REPS_ONLY,
                 instructions = context.getString(R.string.seed_sit_up_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_sit_up),
                 bodyParts = listOf(BodyPart.CORE)
             ),
             Exercise(
@@ -857,7 +857,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BODYWEIGHT,
                 measureType = MeasureType.REPS_ONLY,
                 instructions = context.getString(R.string.seed_decline_sit_up_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_decline_sit_up),
                 bodyParts = listOf(BodyPart.CORE)
             ),
             Exercise(
@@ -866,7 +866,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BODYWEIGHT,
                 measureType = MeasureType.TIME,
                 instructions = context.getString(R.string.seed_side_plank_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_side_plank),
                 bodyParts = listOf(BodyPart.CORE)
             ),
 
@@ -888,7 +888,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_wide_grip_lat_pulldown_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_wide_grip_lat_pulldown),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.BICEPS, BodyPart.REAR_DELTS)
             ),
             Exercise(
@@ -897,7 +897,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_close_grip_lat_pulldown_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_close_grip_lat_pulldown),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.BICEPS)
             ),
             Exercise(
@@ -906,7 +906,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_straight_arm_pulldown_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_straight_arm_pulldown),
                 bodyParts = listOf(BodyPart.LATS)
             ),
 
@@ -917,7 +917,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_tricep_kickback_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_tricep_kickback),
                 bodyParts = listOf(BodyPart.TRICEPS)
             ),
 
@@ -937,7 +937,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_reverse_grip_tricep_pushdown_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_reverse_grip_tricep_pushdown),
                 bodyParts = listOf(BodyPart.TRICEPS)
             ),
 
@@ -948,7 +948,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BARBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_underhand_row_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_underhand_row),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.BICEPS, BodyPart.REAR_DELTS)
             ),
 
@@ -959,7 +959,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BODYWEIGHT,
                 measureType = MeasureType.REPS_ONLY,
                 instructions = context.getString(R.string.seed_neutral_grip_pullup_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_neutral_grip_pullup),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.BICEPS)
             ),
 
@@ -970,7 +970,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_cable_rear_delt_fly_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_cable_rear_delt_fly),
                 bodyParts = listOf(BodyPart.REAR_DELTS, BodyPart.TRAPS)
             ),
             Exercise(
@@ -1001,7 +1001,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BARBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_landmine_press_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_landmine_press),
                 bodyParts = listOf(BodyPart.FRONT_DELTS, BodyPart.TRICEPS, BodyPart.CORE)
             ),
 
@@ -1012,7 +1012,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_incline_curl_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_incline_curl),
                 bodyParts = listOf(BodyPart.BICEPS)
             ),
             Exercise(
@@ -1021,7 +1021,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_zottman_curl_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_zottman_curl),
                 bodyParts = listOf(BodyPart.BICEPS, BodyPart.FOREARMS)
             ),
 
@@ -1043,7 +1043,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_cable_woodchopper_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_cable_woodchopper),
                 bodyParts = listOf(BodyPart.CORE)
             ),
 
@@ -1063,7 +1063,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BARBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_paused_squat_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_paused_squat),
                 bodyParts = listOf(BodyPart.QUADRICEPS, BodyPart.GLUTES, BodyPart.HAMSTRINGS, BodyPart.CORE)
             ),
 
@@ -1074,7 +1074,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BARBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_seal_row_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_seal_row),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.TRAPS, BodyPart.BICEPS, BodyPart.REAR_DELTS)
             ),
 
@@ -1107,7 +1107,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_low_cable_fly_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_low_cable_fly),
                 bodyParts = listOf(BodyPart.CHEST, BodyPart.FRONT_DELTS)
             ),
             Exercise(
@@ -1116,7 +1116,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_high_cable_fly_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_high_cable_fly),
                 bodyParts = listOf(BodyPart.CHEST, BodyPart.FRONT_DELTS)
             ),
 
@@ -1127,7 +1127,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_reverse_fly_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_reverse_fly),
                 bodyParts = listOf(BodyPart.REAR_DELTS, BodyPart.TRAPS)
             ),
 
@@ -1138,7 +1138,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BARBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_close_grip_bench_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_close_grip_bench),
                 bodyParts = listOf(BodyPart.TRICEPS, BodyPart.CHEST, BodyPart.FRONT_DELTS)
             ),
 
@@ -1149,7 +1149,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_wide_grip_row_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_wide_grip_row),
                 bodyParts = listOf(BodyPart.TRAPS, BodyPart.REAR_DELTS, BodyPart.LATS)
             ),
 
@@ -1160,7 +1160,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_standing_calf_raise_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_standing_calf_raise),
                 bodyParts = listOf(BodyPart.CALVES)
             ),
             Exercise(
@@ -1169,7 +1169,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_seated_calf_raise_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_seated_calf_raise),
                 bodyParts = listOf(BodyPart.CALVES)
             ),
 
@@ -1180,7 +1180,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.DUMBBELL,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_single_arm_overhead_press_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_single_arm_overhead_press),
                 bodyParts = listOf(BodyPart.FRONT_DELTS, BodyPart.SIDE_DELTS, BodyPart.TRICEPS, BodyPart.CORE)
             ),
 
@@ -1253,7 +1253,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_single_leg_curl_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_single_leg_curl),
                 bodyParts = listOf(BodyPart.HAMSTRINGS)
             ),
 
@@ -1264,7 +1264,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BODYWEIGHT,
                 measureType = MeasureType.REPS_ONLY,
                 instructions = context.getString(R.string.seed_burpee_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_burpee),
                 bodyParts = listOf(BodyPart.FULL_BODY, BodyPart.CARDIO)
             ),
 
@@ -1286,7 +1286,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.CARDIO,
                 measureType = MeasureType.DISTANCE_TIME,
                 instructions = context.getString(R.string.seed_treadmill_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_treadmill),
                 bodyParts = listOf(BodyPart.CARDIO, BodyPart.LEGS)
             ),
             Exercise(
@@ -1295,7 +1295,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.CARDIO,
                 measureType = MeasureType.DISTANCE_TIME,
                 instructions = context.getString(R.string.seed_stationary_bike_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_stationary_bike),
                 bodyParts = listOf(BodyPart.CARDIO, BodyPart.LEGS)
             ),
             Exercise(
@@ -1304,7 +1304,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.CARDIO,
                 measureType = MeasureType.DISTANCE_TIME,
                 instructions = context.getString(R.string.seed_elliptical_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_elliptical),
                 bodyParts = listOf(BodyPart.CARDIO, BodyPart.FULL_BODY)
             ),
             Exercise(
@@ -1313,7 +1313,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.CARDIO,
                 measureType = MeasureType.DISTANCE_TIME,
                 instructions = context.getString(R.string.seed_stair_climber_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_stair_climber),
                 bodyParts = listOf(BodyPart.CARDIO, BodyPart.GLUTES, BodyPart.LEGS)
             ),
 
@@ -1324,7 +1324,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_front_lat_pulldown_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_front_lat_pulldown),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.BICEPS, BodyPart.REAR_DELTS)
             ),
 
@@ -1344,7 +1344,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_pendulum_squat_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_pendulum_squat),
                 bodyParts = listOf(BodyPart.QUADRICEPS, BodyPart.GLUTES, BodyPart.HAMSTRINGS)
             ),
             Exercise(
@@ -1373,7 +1373,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BODYWEIGHT,
                 measureType = MeasureType.REPS_ONLY,
                 instructions = context.getString(R.string.seed_mountain_climber_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_mountain_climber),
                 bodyParts = listOf(BodyPart.CORE, BodyPart.CARDIO, BodyPart.FULL_BODY)
             ),
             Exercise(
@@ -1382,7 +1382,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BODYWEIGHT,
                 measureType = MeasureType.REPS_ONLY,
                 instructions = context.getString(R.string.seed_jump_squat_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_jump_squat),
                 bodyParts = listOf(BodyPart.QUADRICEPS, BodyPart.GLUTES, BodyPart.CALVES, BodyPart.FULL_BODY)
             ),
 
@@ -1411,7 +1411,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_smith_machine_row_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_smith_machine_row),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.TRAPS, BodyPart.BICEPS, BodyPart.REAR_DELTS)
             ),
 
@@ -1422,7 +1422,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_narrow_leg_press_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_narrow_leg_press),
                 bodyParts = listOf(BodyPart.QUADRICEPS)
             ),
             Exercise(
@@ -1431,7 +1431,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_wide_leg_press_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_wide_leg_press),
                 bodyParts = listOf(BodyPart.QUADRICEPS, BodyPart.ADDUCTORS)
             ),
             Exercise(
@@ -1440,7 +1440,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_high_foot_leg_press_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_high_foot_leg_press),
                 bodyParts = listOf(BodyPart.GLUTES, BodyPart.HAMSTRINGS)
             ),
 
@@ -1491,7 +1491,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.BODYWEIGHT,
                 measureType = MeasureType.REPS_ONLY,
                 instructions = context.getString(R.string.seed_pistol_squat_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_pistol_squat),
                 bodyParts = listOf(BodyPart.QUADRICEPS, BodyPart.GLUTES)
             ),
 
@@ -1511,7 +1511,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_smith_machine_decline_bench_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_smith_machine_decline_bench),
                 bodyParts = listOf(BodyPart.CHEST, BodyPart.TRICEPS, BodyPart.FRONT_DELTS)
             ),
 
@@ -1522,7 +1522,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_incline_chest_press_machine_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_incline_chest_press_machine),
                 bodyParts = listOf(BodyPart.CHEST, BodyPart.FRONT_DELTS, BodyPart.TRICEPS)
             ),
             Exercise(
@@ -1531,7 +1531,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_decline_chest_press_machine_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_decline_chest_press_machine),
                 bodyParts = listOf(BodyPart.CHEST, BodyPart.TRICEPS, BodyPart.FRONT_DELTS)
             ),
 
@@ -1542,7 +1542,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_incline_cable_fly_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_incline_cable_fly),
                 bodyParts = listOf(BodyPart.CHEST, BodyPart.FRONT_DELTS)
             ),
             Exercise(
@@ -1551,7 +1551,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_decline_cable_fly_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_decline_cable_fly),
                 bodyParts = listOf(BodyPart.CHEST, BodyPart.FRONT_DELTS)
             ),
 
@@ -1582,7 +1582,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_cable_pullover_rope_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_cable_pullover_rope),
                 bodyParts = listOf(BodyPart.LATS, BodyPart.CHEST)
             ),
             Exercise(
@@ -1649,7 +1649,7 @@ class ExerciseSeeder @Inject constructor(
                 category = ExerciseCategory.MACHINE,
                 measureType = MeasureType.REPS_AND_WEIGHT,
                 instructions = context.getString(R.string.seed_machine_overhead_triceps_extension_desc),
-                imagePath = null,
+                imagePath = imageFor(context, R.string.seed_machine_overhead_triceps_extension),
                 bodyParts = listOf(BodyPart.TRICEPS)
             ),
             Exercise(

@@ -1,9 +1,7 @@
 package com.eugene.lift.ui.feature.workout.active
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Note
 import androidx.compose.material.icons.filled.Add
@@ -20,14 +18,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import com.eugene.lift.R
 import com.eugene.lift.domain.model.DistanceUnit
 import com.eugene.lift.domain.model.MeasureType
@@ -36,6 +30,7 @@ import com.eugene.lift.domain.model.UserSettings
 import com.eugene.lift.domain.model.WorkoutSet
 import com.eugene.lift.ui.components.DeleteConfirmationRow
 import com.eugene.lift.ui.components.SwipeableSetRowWrapper
+import com.eugene.lift.ui.components.exerciseillustration.ExerciseThumbnail
 
 @Composable
 fun ActiveExerciseCard(
@@ -312,42 +307,11 @@ fun WorkoutExerciseThumbnail(
     cornerRadius: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val imageModel = remember(context, imagePath) {
-        when {
-            imagePath?.startsWith("http://", ignoreCase = true) == true -> imagePath
-            imagePath?.startsWith("https://", ignoreCase = true) == true -> imagePath
-            imagePath.isNullOrBlank() -> null
-            else -> {
-                val resId = context.resources.getIdentifier(imagePath, "drawable", context.packageName)
-                resId.takeIf { it != 0 }
-            }
-        }
-    }
-
-    if (imageModel != null) {
-        AsyncImage(
-            model = imageModel,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = modifier
-                .size(size)
-                .clip(RoundedCornerShape(cornerRadius))
-        )
-    } else {
-        Box(
-            modifier = modifier
-                .size(size)
-                .clip(RoundedCornerShape(cornerRadius))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = exerciseName.take(1).uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-    }
+    ExerciseThumbnail(
+        exerciseName = exerciseName,
+        imagePath = imagePath,
+        size = size,
+        cornerRadius = cornerRadius,
+        modifier = modifier
+    )
 }

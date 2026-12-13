@@ -1,6 +1,5 @@
 package com.eugene.lift.ui.feature.exercises
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,11 +9,9 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -53,10 +50,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -64,16 +58,11 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil.compose.AsyncImage
 import com.eugene.lift.R
 import com.eugene.lift.domain.model.Exercise
 import com.eugene.lift.domain.usecase.exercise.SortOrder
 import com.eugene.lift.ui.components.ExercisesEmptyState
-
-private fun isRemoteImageUrl(imagePath: String?): Boolean {
-    return imagePath?.startsWith("http://", ignoreCase = true) == true ||
-        imagePath?.startsWith("https://", ignoreCase = true) == true
-}
+import com.eugene.lift.ui.components.exerciseillustration.ExerciseThumbnail
 
 @Composable
 fun ExercisesRoute(
@@ -459,49 +448,6 @@ fun ExerciseItemCard(
                     )
                 }
             }
-        )
-    }
-}
-
-@Composable
-private fun ExerciseThumbnail(exerciseName: String, imagePath: String?) {
-    val context = LocalContext.current
-    val imageModel = remember(context, imagePath) {
-        when {
-            isRemoteImageUrl(imagePath) -> imagePath
-            imagePath == null -> null
-            else -> {
-                val resId = context.resources.getIdentifier(imagePath, "drawable", context.packageName)
-                resId.takeIf { it != 0 }
-            }
-        }
-    }
-    if (imageModel != null) {
-        AsyncImage(
-            model = imageModel,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier
-                .size(56.dp)
-                .clip(RoundedCornerShape(8.dp))
-        )
-    } else {
-        ExercisePlaceholder(initial = exerciseName.take(1))
-    }
-}
-
-@Composable
-private fun ExercisePlaceholder(initial: String) {
-    Box(
-        modifier = Modifier
-            .size(56.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(8.dp)),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = initial,
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

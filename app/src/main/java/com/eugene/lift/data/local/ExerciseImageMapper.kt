@@ -3,15 +3,12 @@ package com.eugene.lift.data.local
 import java.text.Normalizer
 
 /**
- * Centralizes the association between exercise naming conventions and visual assets.
+ * Centralizes the association between exercise naming conventions and visual asset keys.
  *
- * This exists as a decoupling layer so that the database and localized strings can remain
- * agnostic of the specific drawable resource names. By using English names as keys, we
- * ensure a stable identifier that persists even when the user changes the app's display
- * language.
- *
- * Case-insensitivity and trimming are enforced to handle potential discrepancies in
- * manual data entry or slight name variations in future seed data.
+ * Each key resolves both an animated minimalist stickman illustration in `ExerciseVectorCatalog`
+ * and an optional legacy raster drawable in `res/drawable/`, enabling `ExerciseHeroMedia` to
+ * present a swipeable multi-reference pager when both exist. By using English keys, identifiers
+ * remain stable across display language changes.
  */
 object ExerciseImageMapper {
 
@@ -115,6 +112,67 @@ object ExerciseImageMapper {
         "seed_cable_overhead_triceps_extension_unilateral" to "overhead_rope_tricep_extension",
         "seed_cable_overhead_triceps_extension_cuff" to "overhead_rope_tricep_extension",
         "seed_single_arm_triceps_extension" to "single_arm_triceps_extension",
+        "seed_pendulum_squat" to "pendulum_squat",
+        "seed_incline_chest_press_machine" to "incline_chest_press_machine",
+        "seed_lunges" to "lunges",
+        "seed_concentration_curl" to "concentration_curl",
+        "seed_shrugs" to "shrugs",
+        "seed_decline_chest_press_machine" to "decline_chest_press_machine",
+        "seed_seated_calf_raise" to "seated_calf_raise",
+        "seed_good_morning" to "good_morning",
+        // Full stickman catalog coverage for remaining seeded exercises
+        "seed_tricep_extension" to "tricep_extension",
+        "seed_rowing_machine" to "rowing_machine",
+        "seed_dumbbell_pullover" to "dumbbell_pullover",
+        "seed_decline_bench" to "decline_bench",
+        "seed_single_arm_row" to "single_arm_row",
+        "seed_single_leg_press" to "single_leg_press",
+        "seed_rack_pull" to "rack_pull",
+        "seed_neck_extension" to "neck_extension",
+        "seed_neck_curl" to "neck_curl",
+        "seed_sit_up" to "sit_up",
+        "seed_decline_sit_up" to "decline_sit_up",
+        "seed_side_plank" to "side_plank",
+        "seed_wide_grip_lat_pulldown" to "wide_grip_lat_pulldown",
+        "seed_close_grip_lat_pulldown" to "close_grip_lat_pulldown",
+        "seed_straight_arm_pulldown" to "straight_arm_pulldown",
+        "seed_tricep_kickback" to "tricep_kickback",
+        "seed_reverse_grip_tricep_pushdown" to "reverse_grip_tricep_pushdown",
+        "seed_underhand_row" to "underhand_row",
+        "seed_neutral_grip_pullup" to "neutral_grip_pullup",
+        "seed_cable_rear_delt_fly" to "cable_rear_delt_fly",
+        "seed_landmine_press" to "landmine_press",
+        "seed_incline_curl" to "incline_curl",
+        "seed_zottman_curl" to "zottman_curl",
+        "seed_cable_woodchopper" to "woodchopper",
+        "seed_paused_squat" to "paused_squat",
+        "seed_seal_row" to "seal_row",
+        "seed_low_cable_fly" to "low_cable_fly",
+        "seed_high_cable_fly" to "high_cable_fly",
+        "seed_reverse_fly" to "dumbbell_reverse_fly",
+        "seed_close_grip_bench" to "close_grip_bench",
+        "seed_wide_grip_row" to "wide_grip_row",
+        "seed_standing_calf_raise" to "machine_standing_calf_raises",
+        "seed_single_arm_overhead_press" to "single_arm_overhead_press",
+        "seed_single_leg_curl" to "single_leg_curl",
+        "seed_burpee" to "burpee",
+        "seed_treadmill" to "treadmill",
+        "seed_stationary_bike" to "stationary_bike",
+        "seed_elliptical" to "elliptical",
+        "seed_stair_climber" to "stair_climber",
+        "seed_front_lat_pulldown" to "front_lat_pulldown",
+        "seed_mountain_climber" to "mountain_climber",
+        "seed_jump_squat" to "jump_squat",
+        "seed_smith_machine_row" to "smith_machine_row",
+        "seed_narrow_leg_press" to "narrow_leg_press",
+        "seed_wide_leg_press" to "wide_leg_press",
+        "seed_high_foot_leg_press" to "high_foot_leg_press",
+        "seed_pistol_squat" to "pistol_squat",
+        "seed_smith_machine_decline_bench" to "smith_machine_decline_bench",
+        "seed_incline_cable_fly" to "incline_cable_fly",
+        "seed_decline_cable_fly" to "decline_cable_fly",
+        "seed_cable_pullover_rope" to "cable_pullover_rope",
+        "seed_machine_overhead_triceps_extension" to "machine_overhead_triceps_extension",
     )
 
     private val nameToDrawable: Map<String, String> = mapOf(
@@ -276,6 +334,30 @@ object ExerciseImageMapper {
         "sentadilla hack (maquina)"                  to "hack_squat",
         "smith machine squat"                        to "smith_machine_back_squat",
         "sentadilla en maquina smith"                to "smith_machine_back_squat",
+        "pendulum squat"                             to "pendulum_squat",
+        "pendulum squat (machine)"                   to "pendulum_squat",
+        "sentadilla pendulo"                         to "pendulum_squat",
+        "sentadilla pendular"                        to "pendulum_squat",
+        "incline chest press (machine)"              to "incline_chest_press_machine",
+        "press de pecho inclinado (maquina)"         to "incline_chest_press_machine",
+        "walking lunges (dumbbell)"                  to "lunges",
+        "lunges"                                     to "lunges",
+        "zancadas con mancuernas"                    to "lunges",
+        "zancadas"                                   to "lunges",
+        "concentration curl (dumbbell)"              to "concentration_curl",
+        "concentration curl"                         to "concentration_curl",
+        "curl concentrado (mancuerna)"               to "concentration_curl",
+        "curl concentrado"                           to "concentration_curl",
+        "shrugs (dumbbell)"                          to "shrugs",
+        "encogimientos (mancuernas)"                 to "shrugs",
+        "decline chest press (machine)"              to "decline_chest_press_machine",
+        "press de pecho declinado (maquina)"         to "decline_chest_press_machine",
+        "seated calf raise (machine)"                to "seated_calf_raise",
+        "elevacion de gemelos sentado (maquina)"     to "seated_calf_raise",
+        "good mornings (barbell)"                    to "good_morning",
+        "good morning"                               to "good_morning",
+        "buenos dias (barra)"                        to "good_morning",
+        "buenos dias"                                to "good_morning",
         "seated leg curl (machine)"                  to "seated_leg_curl",
         "curl femoral sentado (maquina)"             to "seated_leg_curl",
         "smith machine bench press"                  to "smith_machine_flat_chest_press",
@@ -332,13 +414,28 @@ object ExerciseImageMapper {
         "single arm triceps extension"               to "single_arm_triceps_extension",
         "extension de triceps con una mano"          to "single_arm_triceps_extension",
         "weigthed dips"                              to "weighted_dips",
+        "rowing machine"                             to "rowing_machine",
+        "maquina de remo"                            to "rowing_machine",
+        "dumbbell pullover"                          to "dumbbell_pullover",
+        "pullover con mancuerna"                     to "dumbbell_pullover",
+        "decline bench press (barbell)"              to "decline_bench",
+        "press de banca declinado (barra)"           to "decline_bench",
+        "treadmill"                                  to "treadmill",
+        "cinta de correr"                            to "treadmill",
+        "stationary bike"                            to "stationary_bike",
+        "bicicleta estatica"                         to "stationary_bike",
+        "elliptical"                                 to "elliptical",
+        "eliptica"                                   to "elliptical",
+        "stair climber"                              to "stair_climber",
+        "escaladora"                                 to "stair_climber",
+        "burpees"                                    to "burpee",
+        "mountain climbers"                          to "mountain_climber",
+        "escaladores"                                to "mountain_climber",
     )
 
     /**
-     * Resolves a human-readable exercise name to its corresponding technical asset identifier.
-     *
-     * @param exerciseName The canonical English name used as a key.
-     * @return The drawable resource name (WebP) or null if no visual is available for this entry.
+     * Resolves a human-readable exercise name to its visual asset key (`ExerciseVectorCatalog`
+     * illustration key and optional `res/drawable` basename), or null if unmatched.
      */
     fun getDrawable(exerciseName: String): String? {
         return nameToDrawable[normalizeKey(exerciseName)]
@@ -347,6 +444,8 @@ object ExerciseImageMapper {
     fun getDrawableForSeedKey(seedResourceEntryName: String): String? {
         return seedKeyToDrawable[seedResourceEntryName]
     }
+
+    internal fun allMappedSeedKeys(): Map<String, String> = seedKeyToDrawable
 
     private fun normalizeKey(value: String): String {
         return Normalizer.normalize(value.trim().lowercase(), Normalizer.Form.NFD)

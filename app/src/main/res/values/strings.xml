@@ -805,5 +805,11 @@
 
     <!-- History formatting -->
     <string name="history_reps_format">%1$d</string>
+    <!-- Exercise animations -->
+    <string name="cd_pause_animation">Pause exercise animation</string>
+    <string name="cd_play_animation">Play exercise animation</string>
+    <string name="exercise_media_animated">Animation</string>
+    <string name="exercise_media_reference">Reference</string>
+    <string name="cd_media_page_indicator">Visual reference %1$d of %2$d</string>
 </resources>
 

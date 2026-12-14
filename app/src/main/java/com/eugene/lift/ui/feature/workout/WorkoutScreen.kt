@@ -34,6 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Archive
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
@@ -111,6 +112,7 @@ fun WorkoutRoute(
     onStartWorkoutClick: (String) -> Unit,
     onStartEmptyClick: (String?) -> Unit,
     onResumeDraftClick: () -> Unit,
+    onMagicGeneratorClick: () -> Unit = {},
     viewModel: WorkoutViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -124,6 +126,7 @@ fun WorkoutRoute(
             is WorkoutUiEvent.TemplateClicked -> onTemplateClick(event.templateId)
             is WorkoutUiEvent.TemplateStartClicked -> onStartWorkoutClick(event.templateId)
             WorkoutUiEvent.StartEmptyClicked -> onStartEmptyClick(null)
+            WorkoutUiEvent.MagicGeneratorClicked -> onMagicGeneratorClick()
             WorkoutUiEvent.ResumeDraftClicked -> onResumeDraftClick()
             is WorkoutUiEvent.TemplateShared -> {
                 val template = uiState.templates.find { it.id == event.templateId } ?: return@rememberUpdatedState
@@ -299,6 +302,7 @@ private fun WorkoutContent(
                     coroutineScope.launch { pagerState.animateScrollToPage(index) }
                 }
             },
+            onMagicGeneratorClick = { onEvent(WorkoutUiEvent.MagicGeneratorClicked) },
             onToggleReorderMode = { onEvent(WorkoutUiEvent.ToggleReorderMode) }
         )
 
@@ -371,11 +375,19 @@ private fun WorkoutTopBar(
     selectedTab: Int,
     isReorderMode: Boolean,
     onTabSelected: (Int) -> Unit,
+    onMagicGeneratorClick: () -> Unit,
     onToggleReorderMode: () -> Unit
 ) {
     TopAppBar(
         title = { Text(stringResource(R.string.title_workout)) },
         actions = {
+            IconButton(onClick = onMagicGeneratorClick) {
+                Icon(
+                    imageVector = Icons.Default.AutoAwesome,
+                    contentDescription = stringResource(R.string.cd_magic_generator),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             IconButton(onClick = onToggleReorderMode) {
                 Icon(
                     imageVector = if (isReorderMode) Icons.Default.Check else Icons.Default.SwapVert,
@@ -467,8 +479,12 @@ private fun WorkoutTemplatesSection(
                 )
             }
             item(key = "quick_start") {
-                Box(modifier = Modifier.padding(horizontal = 16.dp)) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     QuickStartCard(onClick = { onEvent(WorkoutUiEvent.StartEmptyClicked) })
+                    MagicGeneratorCard(onClick = { onEvent(WorkoutUiEvent.MagicGeneratorClicked) })
                 }
             }
             if (displayTemplates.isNotEmpty()) {
@@ -696,6 +712,45 @@ fun QuickStartCard(onClick: () -> Unit) {
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = null,
                 modifier = Modifier.size(32.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun MagicGeneratorCard(onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.magic_generator_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = stringResource(R.string.magic_generator_subtitle),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.AutoAwesome,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(24.dp)
             )
         }
     }

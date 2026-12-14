@@ -830,5 +830,93 @@
     <string name="exercise_media_animated">Animation</string>
     <string name="exercise_media_reference">Reference</string>
     <string name="cd_media_page_indicator">Visual reference %1$d of %2$d</string>
+
+    <!-- Magic Routine Generator -->
+    <string name="magic_generator_title">Magic Routine Generator</string>
+    <string name="magic_generator_subtitle">Build a tailored weekly split offline</string>
+    <string name="cd_magic_generator">Open magic routine generator</string>
+
+    <string name="goal_hypertrophy">Hypertrophy</string>
+    <string name="goal_hypertrophy_desc">Balanced volume for muscle growth (8–15 reps)</string>
+    <string name="goal_strength">Strength</string>
+    <string name="goal_strength_desc">Heavier compounds and longer rest (4–8 reps)</string>
+    <string name="goal_endurance">Endurance &amp; Recomp</string>
+    <string name="goal_endurance_desc">Higher rep sets and brisk pacing (12–20 reps)</string>
+
+    <string name="level_beginner">Beginner</string>
+    <string name="level_beginner_desc">Accessible movements with moderate sets</string>
+    <string name="level_intermediate">Intermediate</string>
+    <string name="level_intermediate_desc">Higher weekly volume and compound focus</string>
+    <string name="level_advanced">Advanced</string>
+    <string name="level_advanced_desc">Peak volume and demanding free-weight lifts</string>
+
+    <string name="duration_30_min">30 min</string>
+    <string name="duration_45_min">45 min</string>
+    <string name="duration_60_min">60 min</string>
+    <string name="duration_90_min">90 min</string>
+
+    <string name="focus_chest">Chest</string>
+    <string name="focus_back">Back</string>
+    <string name="focus_shoulders">Shoulders</string>
+    <string name="focus_biceps">Biceps</string>
+    <string name="focus_triceps">Triceps</string>
+    <string name="focus_quads">Quads</string>
+    <string name="focus_posterior_chain">Glutes &amp; Hamstrings</string>
+    <string name="focus_calves">Calves</string>
+    <string name="focus_core">Core</string>
+
+    <string name="split_full_body">Full Body</string>
+    <string name="split_upper_lower">Upper / Lower</string>
+    <string name="split_upper_lower_ppl">Upper / Lower + PPL</string>
+    <string name="split_push_pull_legs">Push / Pull / Legs</string>
+
+    <string name="day_full_body_a">Full Body A</string>
+    <string name="day_full_body_b">Full Body B</string>
+    <string name="day_full_body_c">Full Body C</string>
+    <string name="day_upper_a">Upper A</string>
+    <string name="day_lower_a">Lower A</string>
+    <string name="day_upper_b">Upper B</string>
+    <string name="day_lower_b">Lower B</string>
+    <string name="day_upper">Upper Body</string>
+    <string name="day_lower">Lower Body</string>
+    <string name="day_push">Push</string>
+    <string name="day_pull">Pull</string>
+    <string name="day_legs">Legs</string>
+    <string name="day_push_a">Push A</string>
+    <string name="day_pull_a">Pull A</string>
+    <string name="day_legs_a">Legs A</string>
+    <string name="day_push_b">Push B</string>
+    <string name="day_pull_b">Pull B</string>
+    <string name="day_legs_b">Legs B</string>
+
+    <string name="generator_section_goal">1. Training goal</string>
+    <string name="generator_section_days">2. Days per week</string>
+    <string name="generator_section_duration">3. Session duration</string>
+    <string name="generator_section_level">4. Experience level</string>
+    <string name="generator_section_priority">5. Priority muscles (optional)</string>
+    <string name="generator_priority_hint">Select up to 3 (%1$d/3)</string>
+    <string name="generator_days_label">%1$d days</string>
+    <string name="generator_split_preview">Split: %1$s</string>
+    <string name="generator_action_generate">Generate Split</string>
+
+    <string name="generator_preview_title">Preview &amp; Customize</string>
+    <string name="generator_folder_name_label">Folder name</string>
+    <string name="generator_folder_color_label">Folder color</string>
+    <string name="generator_action_regenerate">Regenerate</string>
+    <string name="generator_action_edit_prefs">Preferences</string>
+    <string name="generator_action_save_split">Save Split to Folder</string>
+    <string name="generator_saving">Saving split…</string>
+    <string name="generator_rename_day_title">Rename routine day</string>
+    <string name="generator_day_name_label">Day name</string>
+    <string name="generator_sets_reps_rest">%1$d sets × %2$s · %3$ds rest</string>
+    <string name="generator_error_empty_catalog">Exercise catalog is still loading. Try again in a moment.</string>
+    <string name="generator_error_save">Could not save generated split. Please check folder and day names.</string>
+    <string name="generator_error_no_alternative">No more similar exercises available to swap.</string>
+    <string name="generator_default_folder_format">%1$s · %2$d days</string>
+    <string name="cd_swap_exercise">Swap exercise</string>
+    <string name="cd_remove_exercise">Remove exercise</string>
+    <string name="cd_increase_sets">Increase sets</string>
+    <string name="cd_decrease_sets">Decrease sets</string>
+    <string name="cd_rename_day">Rename day</string>
 </resources>
 

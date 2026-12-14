@@ -21,12 +21,15 @@ import com.eugene.lift.ui.feature.onboarding.OnboardingRoute as OnboardingRouteS
 import com.eugene.lift.ui.feature.profile.edit.EditProfileRoute as EditProfileRouteScreen
 import com.eugene.lift.ui.feature.settings.SettingsRoute
 import com.eugene.lift.ui.feature.workout.WorkoutRoute
+import com.eugene.lift.ui.feature.workout.WorkoutUiEvent
+import com.eugene.lift.ui.feature.workout.WorkoutViewModel
 import com.eugene.lift.ui.feature.workout.active.ActiveWorkoutViewModel
 import com.eugene.lift.ui.feature.workout.active.ActiveWorkoutScreenRoute
 import com.eugene.lift.ui.feature.workout.detail.TemplateDetailRoute
 import com.eugene.lift.ui.feature.workout.edit.EditTemplateRoute
 import com.eugene.lift.ui.feature.workout.edit.EditTemplateUiEvent
 import com.eugene.lift.ui.feature.workout.edit.EditTemplateViewModel
+import com.eugene.lift.ui.feature.workout.generator.RoutineGeneratorRoute
 import java.time.LocalDate
 
 /**
@@ -72,6 +75,7 @@ fun LiftNavGraph(
         sessionDetailScreen(navController)
         historyCalendarScreen(navController)
         editProfileScreen(navController)
+        routineGeneratorScreen(navController)
     }
 }
 
@@ -125,7 +129,20 @@ private fun NavGraphBuilder.historyScreen(navController: NavHostController) {
 }
 
 private fun NavGraphBuilder.workoutScreen(navController: NavHostController) {
-    composable<com.eugene.lift.ui.navigation.WorkoutRoute> {
+    composable<com.eugene.lift.ui.navigation.WorkoutRoute> { backStackEntry ->
+        val viewModel: WorkoutViewModel = hiltViewModel()
+        val savedStateHandle = backStackEntry.savedStateHandle
+        val generatedFolderId by savedStateHandle
+            .getStateFlow<String?>("generated_folder_id", null)
+            .collectAsStateWithLifecycle()
+
+        LaunchedEffect(generatedFolderId) {
+            generatedFolderId?.let { folderId ->
+                viewModel.onEvent(WorkoutUiEvent.FolderSelected(folderId))
+                savedStateHandle.remove<String>("generated_folder_id")
+            }
+        }
+
         WorkoutRoute(
             onNavigateToEdit = { templateId ->
                 navController.navigate(TemplateEditRoute(templateId))
@@ -141,6 +158,24 @@ private fun NavGraphBuilder.workoutScreen(navController: NavHostController) {
             },
             onResumeDraftClick = {
                 navController.navigate(ActiveWorkoutRoute(resumeDraft = true))
+            },
+            onMagicGeneratorClick = {
+                navController.navigate(RoutineGeneratorRoute)
+            },
+            viewModel = viewModel
+        )
+    }
+}
+
+private fun NavGraphBuilder.routineGeneratorScreen(navController: NavHostController) {
+    composable<RoutineGeneratorRoute> {
+        RoutineGeneratorRoute(
+            onNavigateBack = { navController.popBackStack() },
+            onPlanSaved = { folderId ->
+                navController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.set("generated_folder_id", folderId)
+                navController.popBackStack()
             }
         )
     }

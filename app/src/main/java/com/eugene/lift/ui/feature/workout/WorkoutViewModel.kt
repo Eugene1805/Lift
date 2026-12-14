@@ -125,6 +125,7 @@ class WorkoutViewModel @Inject constructor(
             is WorkoutUiEvent.TemplateStartClicked,
             WorkoutUiEvent.ResumeDraftClicked,
             is WorkoutUiEvent.TemplateShared,
+            WorkoutUiEvent.MagicGeneratorClicked,
             WorkoutUiEvent.StartEmptyClicked -> Unit
 
             WorkoutUiEvent.DiscardDraftClicked -> discardDraft()

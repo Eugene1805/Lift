@@ -32,6 +32,7 @@ sealed interface WorkoutUiEvent {
     data class TemplateDuplicated(val templateId: String) : WorkoutUiEvent
     data class TemplateShared(val templateId: String) : WorkoutUiEvent
     data object StartEmptyClicked : WorkoutUiEvent
+    data object MagicGeneratorClicked : WorkoutUiEvent
     data object ResumeDraftClicked : WorkoutUiEvent
     data object DiscardDraftClicked : WorkoutUiEvent
     data object AddTemplateClicked : WorkoutUiEvent

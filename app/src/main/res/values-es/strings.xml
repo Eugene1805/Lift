@@ -826,5 +826,93 @@
     <string name="exercise_media_animated">Animación</string>
     <string name="exercise_media_reference">Referencia</string>
     <string name="cd_media_page_indicator">Referencia visual %1$d de %2$d</string>
+
+    <!-- Magic Routine Generator -->
+    <string name="magic_generator_title">Generador Mágico</string>
+    <string name="magic_generator_subtitle">Crea tu split semanal sin conexión</string>
+    <string name="cd_magic_generator">Abrir generador mágico de rutinas</string>
+
+    <string name="goal_hypertrophy">Hipertrofia</string>
+    <string name="goal_hypertrophy_desc">Volumen equilibrado para masa muscular (8–15 reps)</string>
+    <string name="goal_strength">Fuerza</string>
+    <string name="goal_strength_desc">Básicos pesados y descansos largos (4–8 reps)</string>
+    <string name="goal_endurance">Resistencia y Recomp</string>
+    <string name="goal_endurance_desc">Series altas y ritmo dinámico (12–20 reps)</string>
+
+    <string name="level_beginner">Principiante</string>
+    <string name="level_beginner_desc">Ejercicios accesibles con series moderadas</string>
+    <string name="level_intermediate">Intermedio</string>
+    <string name="level_intermediate_desc">Mayor volumen semanal y foco en compuestos</string>
+    <string name="level_advanced">Avanzado</string>
+    <string name="level_advanced_desc">Volumen alto y levantamientos libres exigentes</string>
+
+    <string name="duration_30_min">30 min</string>
+    <string name="duration_45_min">45 min</string>
+    <string name="duration_60_min">60 min</string>
+    <string name="duration_90_min">90 min</string>
+
+    <string name="focus_chest">Pecho</string>
+    <string name="focus_back">Espalda</string>
+    <string name="focus_shoulders">Hombros</string>
+    <string name="focus_biceps">Bíceps</string>
+    <string name="focus_triceps">Tríceps</string>
+    <string name="focus_quads">Cuádriceps</string>
+    <string name="focus_posterior_chain">Glúteo e Isquios</string>
+    <string name="focus_calves">Gemelos</string>
+    <string name="focus_core">Core</string>
+
+    <string name="split_full_body">Cuerpo Completo</string>
+    <string name="split_upper_lower">Torso / Pierna</string>
+    <string name="split_upper_lower_ppl">Torso / Pierna + PPL</string>
+    <string name="split_push_pull_legs">Empuje / Tirón / Pierna</string>
+
+    <string name="day_full_body_a">Cuerpo Completo A</string>
+    <string name="day_full_body_b">Cuerpo Completo B</string>
+    <string name="day_full_body_c">Cuerpo Completo C</string>
+    <string name="day_upper_a">Torso A</string>
+    <string name="day_lower_a">Pierna A</string>
+    <string name="day_upper_b">Torso B</string>
+    <string name="day_lower_b">Pierna B</string>
+    <string name="day_upper">Torso</string>
+    <string name="day_lower">Pierna</string>
+    <string name="day_push">Empuje</string>
+    <string name="day_pull">Tirón</string>
+    <string name="day_legs">Pierna</string>
+    <string name="day_push_a">Empuje A</string>
+    <string name="day_pull_a">Tirón A</string>
+    <string name="day_legs_a">Pierna A</string>
+    <string name="day_push_b">Empuje B</string>
+    <string name="day_pull_b">Tirón B</string>
+    <string name="day_legs_b">Pierna B</string>
+
+    <string name="generator_section_goal">1. Objetivo principal</string>
+    <string name="generator_section_days">2. Días por semana</string>
+    <string name="generator_section_duration">3. Duración por sesión</string>
+    <string name="generator_section_level">4. Nivel de experiencia</string>
+    <string name="generator_section_priority">5. Músculos prioritarios (opcional)</string>
+    <string name="generator_priority_hint">Elige hasta 3 (%1$d/3)</string>
+    <string name="generator_days_label">%1$d días</string>
+    <string name="generator_split_preview">Distribución: %1$s</string>
+    <string name="generator_action_generate">Generar Split</string>
+
+    <string name="generator_preview_title">Vista Previa y Ajustes</string>
+    <string name="generator_folder_name_label">Nombre de la carpeta</string>
+    <string name="generator_folder_color_label">Color de la carpeta</string>
+    <string name="generator_action_regenerate">Regenerar</string>
+    <string name="generator_action_edit_prefs">Preferencias</string>
+    <string name="generator_action_save_split">Guardar Split en Carpeta</string>
+    <string name="generator_saving">Guardando split…</string>
+    <string name="generator_rename_day_title">Renombrar día de rutina</string>
+    <string name="generator_day_name_label">Nombre del día</string>
+    <string name="generator_sets_reps_rest">%1$d series × %2$s · %3$ds desc.</string>
+    <string name="generator_error_empty_catalog">El catálogo de ejercicios aún se está cargando. Inténtalo en un momento.</string>
+    <string name="generator_error_save">No se pudo guardar el split. Verifica los nombres de carpeta y días.</string>
+    <string name="generator_error_no_alternative">No hay más ejercicios similares disponibles para cambiar.</string>
+    <string name="generator_default_folder_format">%1$s · %2$d días</string>
+    <string name="cd_swap_exercise">Cambiar ejercicio</string>
+    <string name="cd_remove_exercise">Quitar ejercicio</string>
+    <string name="cd_increase_sets">Aumentar series</string>
+    <string name="cd_decrease_sets">Disminuir series</string>
+    <string name="cd_rename_day">Renombrar día</string>
 </resources>
 

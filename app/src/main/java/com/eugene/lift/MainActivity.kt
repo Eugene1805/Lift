@@ -64,10 +64,9 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Log.d(TAG, "onCreate: Initializing MainActivity")
-
-        enableEdgeToEdge()
 
         // Initialize background work (database seeding)
         WorkInitializer.enqueueDatabaseSeeding(this)

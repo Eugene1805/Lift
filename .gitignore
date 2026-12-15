@@ -17,3 +17,7 @@ local.properties
 /.idea/
 # Graphify generated output (query via knowledge graph, not committed)
 /graphify-out/
+# Signing secrets
+keystore.properties
+*.jks
+*.keystore

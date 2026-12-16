@@ -18,5 +18,6 @@ import kotlinx.serialization.Serializable
 )
 @Serializable data class TemplateDetailRoute(val templateId: String)
 @Serializable data class SessionDetailRoute(val sessionId: String)
+@Serializable data class SessionCompareRoute(val initialSessionId: String? = null)
 @Serializable object HistoryCalendarRoute
 @Serializable object RoutineGeneratorRoute

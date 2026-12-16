@@ -1050,5 +1050,21 @@
     <string name="muscle_heatmap_sets_sessions">%1$d series · %2$d sesiones</string>
     <string name="muscle_heatmap_legend_low">Baja</string>
     <string name="muscle_heatmap_legend_high">Alta</string>
+
+    <!-- Session Comparison -->
+    <string name="compare_sessions_title">Comparar sesiones</string>
+    <string name="compare_sessions_action">Comparar sesiones</string>
+    <string name="compare_swap_action">Intercambiar sesiones</string>
+    <string name="compare_need_two_sessions">Completa al menos 2 entrenamientos para compararlos lado a lado.</string>
+    <string name="compare_badge_a">SESIÓN A</string>
+    <string name="compare_badge_b">SESIÓN B</string>
+    <string name="compare_metric_volume">Volumen</string>
+    <string name="compare_metric_sets">Series</string>
+    <string name="compare_metric_reps">Reps</string>
+    <string name="compare_metric_duration">Duración</string>
+    <string name="compare_exercises_header">Ejercicios</string>
+    <string name="compare_sets_best_format">%1$d series · Mejor %2$s</string>
+    <string name="compare_not_performed">No realizado</string>
+    <string name="compare_pick_session">Seleccionar sesión</string>
 </resources>
 

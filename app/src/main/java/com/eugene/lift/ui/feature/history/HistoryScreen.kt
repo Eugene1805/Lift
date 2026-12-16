@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -105,6 +106,7 @@ internal fun computeHistoryScrollTargetIndex(
 fun HistoryRoute(
     onSessionClick: (String) -> Unit,
     onCalendarClick: () -> Unit,
+    onCompareClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     scrollToDate: LocalDate?,
@@ -136,6 +138,7 @@ fun HistoryRoute(
         profileActions = profileActions,
         onSessionClick = onSessionClick,
         onCalendarClick = onCalendarClick,
+        onCompareClick = onCompareClick,
         onSettingsClick = onSettingsClick,
         scrollToDate = scrollToDate,
         onScrollConsumed = onScrollConsumed
@@ -151,6 +154,7 @@ fun HistoryScreen(
     profileActions: HistoryProfileActions = HistoryProfileActions(),
     onSessionClick: (String) -> Unit,
     onCalendarClick: () -> Unit,
+    onCompareClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     scrollToDate: LocalDate?,
     onScrollConsumed: () -> Unit
@@ -182,6 +186,7 @@ fun HistoryScreen(
         listState = listState,
         onSessionClick = onSessionClick,
         onCalendarClick = onCalendarClick,
+        onCompareClick = onCompareClick,
         onSettingsClick = onSettingsClick
     )
 }
@@ -198,6 +203,7 @@ private fun HistoryScaffold(
     listState: LazyListState,
     onSessionClick: (String) -> Unit,
     onCalendarClick: () -> Unit,
+    onCompareClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     Scaffold(
@@ -206,6 +212,7 @@ private fun HistoryScaffold(
         topBar = {
             HistoryTopBar(
                 onCalendarClick = onCalendarClick,
+                onCompareClick = onCompareClick,
                 onSettingsClick = onSettingsClick
             )
         }
@@ -262,11 +269,19 @@ private fun HistoryScrollEffect(
 @Composable
 private fun HistoryTopBar(
     onCalendarClick: () -> Unit,
+    onCompareClick: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     TopAppBar(
         title = { Text(stringResource(R.string.history_title)) },
         actions = {
+            IconButton(onClick = onCompareClick) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.CompareArrows,
+                    contentDescription = stringResource(R.string.compare_sessions_action),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             IconButton(onClick = onCalendarClick) {
                 Icon(
                     imageVector = Icons.Default.CalendarMonth,

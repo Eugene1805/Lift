@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -56,6 +57,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun SessionDetailRoute(
     onNavigateBack: () -> Unit,
+    onCompareClick: (String) -> Unit = {},
     viewModel: SessionDetailViewModel = hiltViewModel()
 ) {
     val session by viewModel.session.collectAsStateWithLifecycle()
@@ -64,7 +66,8 @@ fun SessionDetailRoute(
     SessionDetailScreen(
         session = session,
         userSettings = userSettings,
-        onNavigateBack = onNavigateBack
+        onNavigateBack = onNavigateBack,
+        onCompareClick = onCompareClick
     )
 }
 
@@ -73,7 +76,8 @@ fun SessionDetailRoute(
 fun SessionDetailScreen(
     session: WorkoutSession?,
     userSettings: UserSettings,
-    onNavigateBack: () -> Unit
+    onNavigateBack: () -> Unit,
+    onCompareClick: (String) -> Unit = {}
 ) {
     var showShareSheet by remember { mutableStateOf(false) }
 
@@ -94,6 +98,13 @@ fun SessionDetailScreen(
                 },
                 actions = {
                     if (session != null) {
+                        IconButton(onClick = { onCompareClick(session.id) }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.CompareArrows,
+                                contentDescription = stringResource(R.string.compare_sessions_action),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                         IconButton(onClick = { showShareSheet = true }) {
                             Icon(
                                 imageVector = Icons.Default.Share,

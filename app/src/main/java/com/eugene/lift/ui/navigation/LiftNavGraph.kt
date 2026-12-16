@@ -16,6 +16,7 @@ import com.eugene.lift.ui.feature.exercises.ExercisesRoute
 import com.eugene.lift.ui.feature.exercises.detail.ExerciseDetailRoute
 import com.eugene.lift.ui.feature.history.HistoryRoute
 import com.eugene.lift.ui.feature.history.calendar.HistoryCalendarRoute as HistoryCalendarRouteScreen
+import com.eugene.lift.ui.feature.history.compare.SessionCompareRoute as SessionCompareRouteScreen
 import com.eugene.lift.ui.feature.history.detail.SessionDetailRoute as SessionDetailRouteScreen
 import com.eugene.lift.ui.feature.onboarding.OnboardingRoute as OnboardingRouteScreen
 import com.eugene.lift.ui.feature.profile.edit.EditProfileRoute as EditProfileRouteScreen
@@ -105,6 +106,7 @@ fun LiftNavGraph(
         exercisePickerScreen(navController)
         activeWorkoutScreen(navController)
         sessionDetailScreen(navController)
+        sessionCompareScreen(navController)
         historyCalendarScreen(navController)
         editProfileScreen(navController)
         routineGeneratorScreen(navController)
@@ -145,6 +147,9 @@ private fun NavGraphBuilder.historyScreen(navController: NavHostController) {
             },
             onCalendarClick = {
                 navController.navigate(HistoryCalendarRoute)
+            },
+            onCompareClick = {
+                navController.navigate(SessionCompareRoute())
             },
             onSettingsClick = {
                 navController.navigate(com.eugene.lift.ui.navigation.SettingsRoute)
@@ -382,6 +387,17 @@ private fun NavGraphBuilder.activeWorkoutScreen(navController: NavHostController
 private fun NavGraphBuilder.sessionDetailScreen(navController: NavHostController) {
     composable<SessionDetailRoute> {
         SessionDetailRouteScreen(
+            onNavigateBack = { navController.popBackStack() },
+            onCompareClick = { sessionId ->
+                navController.navigate(SessionCompareRoute(initialSessionId = sessionId))
+            }
+        )
+    }
+}
+
+private fun NavGraphBuilder.sessionCompareScreen(navController: NavHostController) {
+    composable<SessionCompareRoute> {
+        SessionCompareRouteScreen(
             onNavigateBack = { navController.popBackStack() }
         )
     }

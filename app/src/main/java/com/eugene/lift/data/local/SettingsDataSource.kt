@@ -43,6 +43,7 @@ class SettingsDataSource @Inject constructor(
         val SWIPE_HINT_SEEN = booleanPreferencesKey("swipe_hint_seen")
         val EFFORT_METRIC = stringPreferencesKey("effort_metric") // "RPE", "RIR", or "NONE"
         val AUTO_TIMER_ENABLED = booleanPreferencesKey("auto_timer_enabled")
+        val WEEKLY_SUMMARY_ENABLED = booleanPreferencesKey("weekly_summary_enabled")
     }
 
     // Leemos y convertimos los Strings guardados a Enums
@@ -59,6 +60,7 @@ class SettingsDataSource @Inject constructor(
             else -> null // default: hidden
         }
         val autoTimer = preferences[Keys.AUTO_TIMER_ENABLED] ?: true
+        val weeklySummaryEnabled = preferences[Keys.WEEKLY_SUMMARY_ENABLED] ?: true
 
         Log.d(TAG, "Reading settings from DataStore - theme: $themeName, weight: $weightName, distance: $distanceName, language: $langCode, effort: $effortRaw, autoTimer: $autoTimer")
 
@@ -68,7 +70,8 @@ class SettingsDataSource @Inject constructor(
             distanceUnit = runCatching { DistanceUnit.valueOf(distanceName) }.getOrDefault(DistanceUnit.KM),
             languageCode = langCode,
             effortMetric = effortMetric,
-            autoTimerEnabled = autoTimer
+            autoTimerEnabled = autoTimer,
+            weeklySummaryEnabled = weeklySummaryEnabled
         )
     }
 
@@ -137,6 +140,10 @@ class SettingsDataSource @Inject constructor(
         dataStore.edit { prefs -> prefs[Keys.AUTO_TIMER_ENABLED] = enabled }
     }
 
+
+    suspend fun setWeeklySummaryEnabled(enabled: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.WEEKLY_SUMMARY_ENABLED] = enabled }
+    }
 
     val isOnboardingComplete: Flow<Boolean> = dataStore.data.map { prefs ->
         prefs[Keys.ONBOARDING_COMPLETE] ?: false

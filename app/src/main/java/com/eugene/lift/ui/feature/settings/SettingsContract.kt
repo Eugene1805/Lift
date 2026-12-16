@@ -11,7 +11,8 @@ data class SettingsUiState(
     val distanceUnit: DistanceUnit = DistanceUnit.KM,
     val languageCode: String = systemLanguageCode(),
     val effortMetric: String? = null,
-    val autoTimerEnabled: Boolean = true
+    val autoTimerEnabled: Boolean = true,
+    val weeklySummaryEnabled: Boolean = true
 )
 
 sealed interface SettingsUiEvent {
@@ -21,6 +22,7 @@ sealed interface SettingsUiEvent {
     data class LanguageChanged(val code: String) : SettingsUiEvent
     data class EffortMetricChanged(val metric: String?) : SettingsUiEvent
     data class AutoTimerToggled(val enabled: Boolean) : SettingsUiEvent
+    data class WeeklySummaryToggled(val enabled: Boolean) : SettingsUiEvent
     data object ExportDataClicked : SettingsUiEvent
     data object ImportDataClicked : SettingsUiEvent
     data object ContactUsClicked : SettingsUiEvent

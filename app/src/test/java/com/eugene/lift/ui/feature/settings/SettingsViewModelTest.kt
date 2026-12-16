@@ -2,6 +2,7 @@ package com.eugene.lift.ui.feature.settings
 
 import android.util.Log
 import app.cash.turbine.test
+import com.eugene.lift.common.work.WeeklySummaryScheduler
 import com.eugene.lift.domain.model.AppTheme
 import com.eugene.lift.domain.model.DistanceUnit
 import com.eugene.lift.domain.model.UserSettings
@@ -15,6 +16,7 @@ import com.eugene.lift.domain.usecase.settings.UpdateDistanceUnitUseCase
 import com.eugene.lift.domain.usecase.settings.UpdateEffortMetricUseCase
 import com.eugene.lift.domain.usecase.settings.UpdateLanguageUseCase
 import com.eugene.lift.domain.usecase.settings.UpdateThemeUseCase
+import com.eugene.lift.domain.usecase.settings.UpdateWeeklySummaryUseCase
 import com.eugene.lift.domain.usecase.settings.UpdateWeightUnitUseCase
 import com.eugene.lift.util.MainDispatcherRule
 import io.mockk.coEvery
@@ -41,6 +43,8 @@ class SettingsViewModelTest {
     private lateinit var updateLanguageUseCase: UpdateLanguageUseCase
     private lateinit var updateEffortMetricUseCase: UpdateEffortMetricUseCase
     private lateinit var updateAutoTimerUseCase: UpdateAutoTimerUseCase
+    private lateinit var updateWeeklySummaryUseCase: UpdateWeeklySummaryUseCase
+    private lateinit var weeklySummaryScheduler: WeeklySummaryScheduler
     private lateinit var exportAppDataUseCase: ExportAppDataUseCase
     private lateinit var importAppDataUseCase: ImportAppDataUseCase
     private lateinit var getCurrentLanguageUseCase: GetCurrentLanguageUseCase
@@ -67,6 +71,8 @@ class SettingsViewModelTest {
         updateLanguageUseCase = mockk(relaxed = true)
         updateEffortMetricUseCase = mockk(relaxed = true)
         updateAutoTimerUseCase = mockk(relaxed = true)
+        updateWeeklySummaryUseCase = mockk(relaxed = true)
+        weeklySummaryScheduler = mockk(relaxed = true)
         exportAppDataUseCase = mockk(relaxed = true)
         importAppDataUseCase = mockk(relaxed = true)
         getCurrentLanguageUseCase = mockk()
@@ -84,6 +90,8 @@ class SettingsViewModelTest {
             updateLanguageUseCase,
             updateEffortMetricUseCase,
             updateAutoTimerUseCase,
+            updateWeeklySummaryUseCase,
+            weeklySummaryScheduler,
             exportAppDataUseCase,
             importAppDataUseCase,
             getCurrentLanguageUseCase
@@ -167,5 +175,16 @@ class SettingsViewModelTest {
             val state3 = awaitItem() // The update
             assertEquals(AppTheme.VIPER, state3.theme)
         }
+    }
+
+    @Test
+    fun `WeeklySummaryToggled updates preference and syncs scheduler`() = runTest {
+        createViewModel()
+
+        viewModel.onEvent(SettingsUiEvent.WeeklySummaryToggled(false))
+        mainDispatcherRule.testDispatcher.scheduler.advanceUntilIdle()
+
+        coVerify(exactly = 1) { updateWeeklySummaryUseCase(false) }
+        coVerify(exactly = 1) { weeklySummaryScheduler.sync(false) }
     }
 }

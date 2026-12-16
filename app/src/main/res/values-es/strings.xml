@@ -1066,5 +1066,15 @@
     <string name="compare_sets_best_format">%1$d series · Mejor %2$s</string>
     <string name="compare_not_performed">No realizado</string>
     <string name="compare_pick_session">Seleccionar sesión</string>
+
+    <!-- Weekly Summary Notifications -->
+    <string name="settings_weekly_summary_title">Resumen semanal por notificación</string>
+    <string name="settings_weekly_summary_subtitle">Recibe un resumen semanal de entrenamientos cada domingo.</string>
+    <string name="weekly_summary_notification_channel">Resumen semanal</string>
+    <string name="weekly_summary_notification_channel_desc">Resumen semanal de tus entrenamientos completados</string>
+    <string name="weekly_summary_notification_title">Resumen semanal de Lift</string>
+    <string name="weekly_summary_one_message">¡Completaste 1 entrenamiento esta semana! 🔥 Mantén viva la racha.</string>
+    <string name="weekly_summary_multi_message">¡Completaste %1$d entrenamientos esta semana! 🔥</string>
+    <string name="weekly_summary_zero_message">¿Listo para arrancar con fuerza esta semana? Retoma tu rutina cuando quieras.</string>
 </resources>
 

@@ -92,4 +92,8 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setAutoTimerEnabled(enabled: Boolean) {
         dataSource.setAutoTimerEnabled(enabled)
     }
+
+    override suspend fun setWeeklySummaryEnabled(enabled: Boolean) {
+        dataSource.setWeeklySummaryEnabled(enabled)
+    }
 }

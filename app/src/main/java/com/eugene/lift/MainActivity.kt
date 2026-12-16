@@ -10,8 +10,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.eugene.lift.common.localization.resolveSupportedLanguageCode
 import com.eugene.lift.common.localization.createLocalizedContext
+import com.eugene.lift.common.work.WeeklySummaryScheduler
 import com.eugene.lift.common.work.WorkInitializer
 import com.eugene.lift.data.local.dataStore
 import com.eugene.lift.domain.repository.SettingsRepository
@@ -22,6 +24,7 @@ import com.eugene.lift.ui.widget.toWidgetLaunchDestination
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
@@ -46,6 +49,9 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var settingsRepository: SettingsRepository
+
+    @Inject
+    lateinit var weeklySummaryScheduler: WeeklySummaryScheduler
 
     private val pendingWidgetDestination = MutableStateFlow<WidgetLaunchDestination?>(null)
 
@@ -78,6 +84,10 @@ class MainActivity : ComponentActivity() {
 
         // Initialize background work (database seeding)
         WorkInitializer.enqueueDatabaseSeeding(this)
+        lifecycleScope.launch {
+            val enabled = getSettingsUseCase().first().weeklySummaryEnabled
+            weeklySummaryScheduler.sync(enabled)
+        }
 
         pendingWidgetDestination.value = intent.toWidgetLaunchDestination()
 

@@ -2,6 +2,7 @@ package com.eugene.lift.ui.feature.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.eugene.lift.common.work.WeeklySummaryScheduler
 import com.eugene.lift.domain.error.AppResult
 import com.eugene.lift.domain.model.AppTheme
 import com.eugene.lift.domain.model.DistanceUnit
@@ -16,6 +17,7 @@ import com.eugene.lift.domain.usecase.settings.UpdateDistanceUnitUseCase
 import com.eugene.lift.domain.usecase.settings.UpdateEffortMetricUseCase
 import com.eugene.lift.domain.usecase.settings.UpdateLanguageUseCase
 import com.eugene.lift.domain.usecase.settings.UpdateThemeUseCase
+import com.eugene.lift.domain.usecase.settings.UpdateWeeklySummaryUseCase
 import com.eugene.lift.domain.usecase.settings.UpdateWeightUnitUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,6 +37,8 @@ class SettingsViewModel @Inject constructor(
     private val updateLanguageUseCase: UpdateLanguageUseCase,
     private val updateEffortMetricUseCase: UpdateEffortMetricUseCase,
     private val updateAutoTimerUseCase: UpdateAutoTimerUseCase,
+    private val updateWeeklySummaryUseCase: UpdateWeeklySummaryUseCase,
+    private val weeklySummaryScheduler: WeeklySummaryScheduler,
     private val exportAppDataUseCase: ExportAppDataUseCase,
     private val importAppDataUseCase: ImportAppDataUseCase,
     getCurrentLanguageUseCase: GetCurrentLanguageUseCase
@@ -56,7 +60,8 @@ class SettingsViewModel @Inject constructor(
             distanceUnit = current.distanceUnit,
             languageCode = lang,
             effortMetric = current.effortMetric,
-            autoTimerEnabled = current.autoTimerEnabled
+            autoTimerEnabled = current.autoTimerEnabled,
+            weeklySummaryEnabled = current.weeklySummaryEnabled
         )
     }.stateIn(
         scope = viewModelScope,
@@ -72,6 +77,7 @@ class SettingsViewModel @Inject constructor(
             is SettingsUiEvent.LanguageChanged -> updateLanguage(event.code)
             is SettingsUiEvent.EffortMetricChanged -> updateEffortMetric(event.metric)
             is SettingsUiEvent.AutoTimerToggled -> updateAutoTimer(event.enabled)
+            is SettingsUiEvent.WeeklySummaryToggled -> updateWeeklySummary(event.enabled)
             SettingsUiEvent.ExportDataClicked -> Unit
             SettingsUiEvent.ImportDataClicked -> Unit
             SettingsUiEvent.ContactUsClicked -> Unit
@@ -103,6 +109,13 @@ class SettingsViewModel @Inject constructor(
 
     private fun updateAutoTimer(enabled: Boolean) {
         viewModelScope.launch { updateAutoTimerUseCase(enabled) }
+    }
+
+    private fun updateWeeklySummary(enabled: Boolean) {
+        viewModelScope.launch {
+            updateWeeklySummaryUseCase(enabled)
+            weeklySummaryScheduler.sync(enabled)
+        }
     }
 
     suspend fun exportBackupJson(): String = exportAppDataUseCase()

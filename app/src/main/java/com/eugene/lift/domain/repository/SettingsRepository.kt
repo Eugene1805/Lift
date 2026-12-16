@@ -65,6 +65,7 @@ interface SettingsRepository {
      */
     suspend fun setEffortMetric(metric: String?)
     suspend fun setAutoTimerEnabled(enabled: Boolean)
+    suspend fun setWeeklySummaryEnabled(enabled: Boolean)
 }
 
 

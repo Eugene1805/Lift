@@ -32,5 +32,6 @@ data class UserSettings(
     val distanceUnit: DistanceUnit = DistanceUnit.KM,
     val languageCode: String = systemLanguageCode(),
     val effortMetric: String? = null,   // "RPE", "RIR", or null (hidden)
-    val autoTimerEnabled: Boolean = true
+    val autoTimerEnabled: Boolean = true,
+    val weeklySummaryEnabled: Boolean = true
 )

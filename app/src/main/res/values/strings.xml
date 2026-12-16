@@ -1070,5 +1070,15 @@
     <string name="compare_sets_best_format">%1$d sets · Best %2$s</string>
     <string name="compare_not_performed">Not performed</string>
     <string name="compare_pick_session">Select workout session</string>
+
+    <!-- Weekly Summary Notifications -->
+    <string name="settings_weekly_summary_title">Weekly summary notification</string>
+    <string name="settings_weekly_summary_subtitle">Receive a weekly workout recap every Sunday evening.</string>
+    <string name="weekly_summary_notification_channel">Weekly Summary</string>
+    <string name="weekly_summary_notification_channel_desc">Weekly recap of your completed workouts</string>
+    <string name="weekly_summary_notification_title">Weekly Lift Recap</string>
+    <string name="weekly_summary_one_message">You completed 1 workout this week! 🔥 Keep the streak alive.</string>
+    <string name="weekly_summary_multi_message">You completed %1$d workouts this week! 🔥</string>
+    <string name="weekly_summary_zero_message">Ready to start strong next week? Pick up right where you left off.</string>
 </resources>
 

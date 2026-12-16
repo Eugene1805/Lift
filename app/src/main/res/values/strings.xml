@@ -960,5 +960,23 @@
     <string name="achievement_streak_4_desc">Hold a 4-week consistency streak</string>
     <string name="achievement_streak_12_title">Iron Habit</string>
     <string name="achievement_streak_12_desc">Hold a 12-week consistency streak</string>
+
+    <!-- Share Workout -->
+    <string name="share_workout_sheet_title">Share Workout Card</string>
+    <string name="share_workout_action">Share Workout</string>
+    <string name="share_workout_chooser_title">Share workout</string>
+    <string name="share_workout_preview_cd">Workout summary card preview</string>
+    <string name="share_workout_error">Could not share workout image</string>
+    <string name="share_format_story">Story 9:16</string>
+    <string name="share_format_square">Feed 1:1</string>
+    <string name="share_format_sticker">Sticker PNG</string>
+    <string name="share_theme_dark">Dark</string>
+    <string name="share_theme_light">Light</string>
+    <plurals name="share_card_pr_badge">
+        <item quantity="one">%1$d NEW PR</item>
+        <item quantity="other">%1$d NEW PRs</item>
+    </plurals>
+    <string name="share_card_top_lifts">Top lifts</string>
+    <string name="share_card_footer">Logged offline with Lift</string>
 </resources>
 

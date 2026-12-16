@@ -17,6 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,6 +31,9 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -44,6 +48,8 @@ import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutSession
 import com.eugene.lift.domain.model.WorkoutSet
 import com.eugene.lift.ui.feature.history.formatDurationSimple
+import com.eugene.lift.ui.feature.share.ShareWorkoutSheet
+import com.eugene.lift.ui.feature.share.toShareWorkoutData
 import com.eugene.lift.ui.util.WeightFormatters
 import java.time.format.DateTimeFormatter
 
@@ -69,6 +75,8 @@ fun SessionDetailScreen(
     userSettings: UserSettings,
     onNavigateBack: () -> Unit
 ) {
+    var showShareSheet by remember { mutableStateOf(false) }
+
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         containerColor = MaterialTheme.colorScheme.surface,
@@ -82,6 +90,17 @@ fun SessionDetailScreen(
                             contentDescription = stringResource(R.string.cd_navigate_back),
                             tint = MaterialTheme.colorScheme.onSurface
                         )
+                    }
+                },
+                actions = {
+                    if (session != null) {
+                        IconButton(onClick = { showShareSheet = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Share,
+                                contentDescription = stringResource(R.string.share_workout_action),
+                                tint = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
                     }
                 },
                 windowInsets = WindowInsets(0, 0, 0, 0),
@@ -132,6 +151,15 @@ fun SessionDetailScreen(
                 )
             }
         }
+    }
+
+    if (showShareSheet && session != null) {
+        ShareWorkoutSheet(
+            data = remember(session, userSettings.weightUnit) {
+                session.toShareWorkoutData(userSettings.weightUnit)
+            },
+            onDismiss = { showShareSheet = false }
+        )
     }
 }
 

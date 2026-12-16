@@ -956,5 +956,23 @@
     <string name="achievement_streak_4_desc">Mantén una racha de 4 semanas seguidas</string>
     <string name="achievement_streak_12_title">Hábito de Hierro</string>
     <string name="achievement_streak_12_desc">Mantén una racha de 12 semanas seguidas</string>
+
+    <!-- Share Workout -->
+    <string name="share_workout_sheet_title">Compartir Tarjeta de Entreno</string>
+    <string name="share_workout_action">Compartir Entreno</string>
+    <string name="share_workout_chooser_title">Compartir entrenamiento</string>
+    <string name="share_workout_preview_cd">Vista previa de tarjeta de entrenamiento</string>
+    <string name="share_workout_error">No se pudo compartir la imagen del entreno</string>
+    <string name="share_format_story">Story 9:16</string>
+    <string name="share_format_square">Post 1:1</string>
+    <string name="share_format_sticker">Sticker PNG</string>
+    <string name="share_theme_dark">Oscuro</string>
+    <string name="share_theme_light">Claro</string>
+    <plurals name="share_card_pr_badge">
+        <item quantity="one">%1$d NUEVO PR</item>
+        <item quantity="other">%1$d NUEVOS PRs</item>
+    </plurals>
+    <string name="share_card_top_lifts">Mejores levantamientos</string>
+    <string name="share_card_footer">Registrado sin conexión en Lift</string>
 </resources>
 

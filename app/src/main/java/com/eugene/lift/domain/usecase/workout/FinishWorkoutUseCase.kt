@@ -13,6 +13,7 @@ import com.eugene.lift.domain.repository.SettingsRepository
 import com.eugene.lift.domain.repository.UserProfileRepository
 import com.eugene.lift.domain.repository.WorkoutRepository
 import com.eugene.lift.domain.util.ExercisePerformanceEvaluator
+import com.eugene.lift.domain.util.ShareHighlightExtractor
 import com.eugene.lift.domain.util.WeightConverter
 import kotlinx.coroutines.flow.first
 import java.time.Duration
@@ -135,7 +136,9 @@ class FinishWorkoutUseCase @Inject constructor(
             totalVolume = totalVolume,
             totalVolumeKg = totalVolumeKg,
             weightUnit = unit,
-            personalRecordCount = exercisePrCount
+            personalRecordCount = exercisePrCount,
+            completedDate = session.date.toLocalDate(),
+            topHighlights = ShareHighlightExtractor.extractTopHighlights(session.exercises, unit)
         )
     }
 

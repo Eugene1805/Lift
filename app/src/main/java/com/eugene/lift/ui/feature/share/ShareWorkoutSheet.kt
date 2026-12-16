@@ -1,0 +1,351 @@
+package com.eugene.lift.ui.feature.share
+
+import android.graphics.Bitmap
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.eugene.lift.R
+import com.eugene.lift.domain.model.WeightUnit
+import com.eugene.lift.ui.feature.history.formatDuration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ShareWorkoutSheet(
+    data: ShareWorkoutData,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    var selectedFormat by rememberSaveable { mutableStateOf(ShareCardFormat.STORY_9_16) }
+    var selectedTheme by rememberSaveable { mutableStateOf(ShareCardTheme.DARK) }
+    var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var isSharing by remember { mutableStateOf(false) }
+
+    val accentArgb = MaterialTheme.colorScheme.primary.toArgb()
+    val labels = rememberShareCardLabels(data)
+
+    LaunchedEffect(data, selectedFormat, selectedTheme, accentArgb, labels) {
+        val rendered = withContext(Dispatchers.Default) {
+            WorkoutShareCardRenderer.renderBitmap(
+                context = context,
+                data = data,
+                format = selectedFormat,
+                cardTheme = selectedTheme,
+                accentColorArgb = accentArgb,
+                labels = labels
+            )
+        }
+        previewBitmap = rendered
+    }
+
+    val chooserTitle = stringResource(R.string.share_workout_chooser_title)
+    val shareErrorMsg = stringResource(R.string.share_workout_error)
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = stringResource(R.string.share_workout_sheet_title),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Black,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            FormatSelectorRow(
+                selectedFormat = selectedFormat,
+                onSelect = { selectedFormat = it }
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            ThemeSelectorRow(
+                selectedTheme = selectedTheme,
+                onSelect = { selectedTheme = it }
+            )
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            ShareCardPreviewBox(
+                format = selectedFormat,
+                bitmap = previewBitmap
+            )
+
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Button(
+                onClick = {
+                    val currentBitmap = previewBitmap ?: return@Button
+                    if (isSharing) return@Button
+                    isSharing = true
+                    scope.launch {
+                        runCatching {
+                            val intent = withContext(Dispatchers.IO) {
+                                WorkoutShareCardRenderer.saveAndBuildShareIntent(
+                                    context = context,
+                                    bitmap = currentBitmap,
+                                    chooserTitle = chooserTitle
+                                )
+                            }
+                            context.startActivity(intent)
+                        }.onFailure {
+                            Toast.makeText(context, shareErrorMsg, Toast.LENGTH_SHORT).show()
+                        }
+                        isSharing = false
+                    }
+                },
+                enabled = previewBitmap != null && !isSharing,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                if (isSharing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = stringResource(R.string.share_workout_action))
+            }
+        }
+    }
+}
+
+@Composable
+private fun FormatSelectorRow(
+    selectedFormat: ShareCardFormat,
+    onSelect: (ShareCardFormat) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilterChip(
+            selected = selectedFormat == ShareCardFormat.STORY_9_16,
+            onClick = { onSelect(ShareCardFormat.STORY_9_16) },
+            label = { Text(stringResource(R.string.share_format_story)) },
+            modifier = Modifier.weight(1f)
+        )
+        FilterChip(
+            selected = selectedFormat == ShareCardFormat.SQUARE_1_1,
+            onClick = { onSelect(ShareCardFormat.SQUARE_1_1) },
+            label = { Text(stringResource(R.string.share_format_square)) },
+            modifier = Modifier.weight(1f)
+        )
+        FilterChip(
+            selected = selectedFormat == ShareCardFormat.TRANSPARENT_STICKER,
+            onClick = { onSelect(ShareCardFormat.TRANSPARENT_STICKER) },
+            label = { Text(stringResource(R.string.share_format_sticker)) },
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun ThemeSelectorRow(
+    selectedTheme: ShareCardTheme,
+    onSelect: (ShareCardTheme) -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilterChip(
+            selected = selectedTheme == ShareCardTheme.DARK,
+            onClick = { onSelect(ShareCardTheme.DARK) },
+            leadingIcon = {
+                Icon(Icons.Default.DarkMode, contentDescription = null, modifier = Modifier.size(16.dp))
+            },
+            label = { Text(stringResource(R.string.share_theme_dark)) }
+        )
+        FilterChip(
+            selected = selectedTheme == ShareCardTheme.LIGHT,
+            onClick = { onSelect(ShareCardTheme.LIGHT) },
+            leadingIcon = {
+                Icon(Icons.Default.LightMode, contentDescription = null, modifier = Modifier.size(16.dp))
+            },
+            label = { Text(stringResource(R.string.share_theme_light)) }
+        )
+    }
+}
+
+@Composable
+private fun ShareCardPreviewBox(
+    format: ShareCardFormat,
+    bitmap: Bitmap?
+) {
+    val ratio = format.widthPx.toFloat() / format.heightPx.toFloat()
+    val isTransparent = format == ShareCardFormat.TRANSPARENT_STICKER
+
+    Surface(
+        modifier = Modifier
+            .heightIn(max = 360.dp)
+            .aspectRatio(ratio),
+        shape = MaterialTheme.shapes.large,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            if (isTransparent) {
+                CheckerboardBackdrop(modifier = Modifier.fillMaxSize())
+            }
+            if (bitmap != null) {
+                Image(
+                    bitmap = bitmap.asImageBitmap(),
+                    contentDescription = stringResource(R.string.share_workout_preview_cd),
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                CircularProgressIndicator()
+            }
+        }
+    }
+}
+
+@Composable
+private fun CheckerboardBackdrop(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier) {
+        val tileSize = 18.dp.toPx()
+        val lightSquare = Color(0xFFDADDE2)
+        val darkSquare = Color(0xFFBFC5CE)
+        val cols = (size.width / tileSize).toInt() + 1
+        val rows = (size.height / tileSize).toInt() + 1
+
+        for (r in 0 until rows) {
+            for (c in 0 until cols) {
+                val color = if ((r + c) % 2 == 0) lightSquare else darkSquare
+                drawRect(
+                    color = color,
+                    topLeft = Offset(c * tileSize, r * tileSize),
+                    size = Size(tileSize, tileSize)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberShareCardLabels(data: ShareWorkoutData): ShareCardLabels {
+    val durationLabel = stringResource(R.string.workout_summary_duration)
+    val volumeLabel = stringResource(R.string.workout_summary_volume)
+    val setsLabel = stringResource(R.string.workout_summary_sets)
+    val exercisesLabel = stringResource(R.string.workout_summary_exercises)
+    val prBadgeText = if (data.personalRecordCount > 0) {
+        pluralStringResource(R.plurals.share_card_pr_badge, data.personalRecordCount, data.personalRecordCount)
+    } else {
+        ""
+    }
+    val topLiftsLabel = stringResource(R.string.share_card_top_lifts)
+    val footerTagline = stringResource(R.string.share_card_footer)
+    val unitLabel = stringResource(
+        if (data.weightUnit == WeightUnit.LBS) R.string.unit_lbs else R.string.unit_kg
+    )
+    val formattedDuration = formatDuration(data.durationSeconds)
+    val locale = Locale.getDefault()
+    val formattedDate = remember(data.date, locale) {
+        data.date.format(DateTimeFormatter.ofPattern("MMM d, yyyy", locale))
+    }
+
+    return remember(
+        durationLabel,
+        volumeLabel,
+        setsLabel,
+        exercisesLabel,
+        prBadgeText,
+        topLiftsLabel,
+        footerTagline,
+        unitLabel,
+        formattedDuration,
+        formattedDate
+    ) {
+        ShareCardLabels(
+            durationLabel = durationLabel,
+            volumeLabel = volumeLabel,
+            setsLabel = setsLabel,
+            exercisesLabel = exercisesLabel,
+            prBadgeText = prBadgeText,
+            topLiftsLabel = topLiftsLabel,
+            footerTagline = footerTagline,
+            unitLabel = unitLabel,
+            formattedDuration = formattedDuration,
+            formattedDate = formattedDate
+        )
+    }
+}

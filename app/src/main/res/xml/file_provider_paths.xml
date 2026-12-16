@@ -8,4 +8,8 @@
     <cache-path
         name="camera_temp"
         path="camera/" />
+    <!-- Shared cache directory for rendered workout share cards -->
+    <cache-path
+        name="share_cards"
+        path="share/" />
 </paths>

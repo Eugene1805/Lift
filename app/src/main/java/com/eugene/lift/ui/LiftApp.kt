@@ -8,9 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eugene.lift.common.localization.createLocalizedContext
 import com.eugene.lift.common.localization.systemLanguageCode
 import com.eugene.lift.domain.model.AppTheme
@@ -20,6 +20,7 @@ import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.repository.SettingsRepository
 import com.eugene.lift.domain.usecase.settings.GetSettingsUseCase
 import com.eugene.lift.ui.theme.LiftTheme
+import com.eugene.lift.ui.widget.WidgetLaunchDestination
 
 /**
  * Root composable for the Lift app that sets up theming and localization.
@@ -35,9 +36,10 @@ import com.eugene.lift.ui.theme.LiftTheme
 @Composable
 fun LiftApp(
     getSettingsUseCase: GetSettingsUseCase,
-    settingsRepository: SettingsRepository
+    settingsRepository: SettingsRepository,
+    pendingWidgetDestination: WidgetLaunchDestination? = null,
+    onWidgetDestinationConsumed: () -> Unit = {}
 ) {
-    // Observe user settings
     val settingsState by getSettingsUseCase()
         .collectAsStateWithLifecycle(
             initialValue = UserSettings(
@@ -48,18 +50,14 @@ fun LiftApp(
             )
         )
 
-    // Get current context and create localized version
     val context = LocalContext.current
     val localizedContext = remember(settingsState.languageCode) {
         context.createLocalizedContext(settingsState.languageCode)
     }
 
-    // Provide localized context to all composables
     CompositionLocalProvider(LocalContext provides localizedContext) {
-        // Determine theme based on settings
         val useDarkTheme = isSystemInDarkTheme()
 
-        // Apply theme and render app
         LiftTheme(
             appTheme = settingsState.theme,
             darkTheme = useDarkTheme
@@ -68,7 +66,11 @@ fun LiftApp(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background
             ) {
-                MainAppShell(settingsRepository = settingsRepository)
+                MainAppShell(
+                    settingsRepository = settingsRepository,
+                    pendingWidgetDestination = pendingWidgetDestination,
+                    onWidgetDestinationConsumed = onWidgetDestinationConsumed
+                )
             }
         }
     }

@@ -979,5 +979,38 @@
     <string name="share_card_top_lifts">Top lifts</string>
     <string name="share_card_more_exercises">+ %1$d more</string>
     <string name="share_card_footer">Trained with Lift</string>
+
+    <!-- Home Screen Widgets -->
+    <string name="widget_streak_weekly_label">Weekly Streak</string>
+    <string name="widget_streak_weekly_desc">Shows your weekly workout streak and Mon–Sun progress</string>
+    <string name="widget_next_routine_label">Next Routine &amp; Quick Start</string>
+    <string name="widget_next_routine_desc">Suggests today\'s routine based on your habit or split rotation</string>
+    <string name="widget_last_workout_label_title">Last Workout &amp; Volume</string>
+    <string name="widget_last_workout_desc">Shows your latest session and 7-day volume total</string>
+    <string name="widget_mascot_streak_label">Lift Mascot</string>
+    <string name="widget_mascot_streak_desc">Shows the Lift cat mascot synced to your weekly streak</string>
+
+    <string name="widget_streak_value">🔥 %1$d wk</string>
+    <string name="widget_next_label">NEXT WORKOUT</string>
+    <string name="widget_next_usual_day">Usual for %1$s</string>
+    <string name="widget_next_in_rotation">Up next in split</string>
+    <string name="widget_next_ready">Ready to lift</string>
+    <string name="widget_next_meta">%1$d exercises · %2$d sets</string>
+    <string name="widget_next_start_cta">Start</string>
+    <string name="widget_next_quick_title">Quick Workout</string>
+    <string name="widget_next_quick_subtitle">Freestyle</string>
+    <string name="widget_next_quick_meta">Log sets on the fly</string>
+    <string name="widget_last_workout_label">LAST WORKOUT</string>
+    <string name="widget_volume_7d_chip">7d · %1$s</string>
+    <string name="widget_last_empty_title">No workouts yet</string>
+    <string name="widget_last_empty_subtitle">Finish a session to track 7-day volume</string>
+    <plurals name="widget_pr_count">
+        <item quantity="one">%1$d PR</item>
+        <item quantity="other">%1$d PRs</item>
+    </plurals>
+    <string name="widget_mascot_status_happy">Week locked in!</string>
+    <string name="widget_mascot_status_celebrating">New PR mode!</string>
+    <string name="widget_mascot_status_motivating">Let\'s train today!</string>
+    <string name="widget_mascot_status_at_risk">Streak at risk!</string>
 </resources>
 

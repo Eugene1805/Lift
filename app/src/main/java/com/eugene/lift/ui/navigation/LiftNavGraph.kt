@@ -30,6 +30,7 @@ import com.eugene.lift.ui.feature.workout.edit.EditTemplateRoute
 import com.eugene.lift.ui.feature.workout.edit.EditTemplateUiEvent
 import com.eugene.lift.ui.feature.workout.edit.EditTemplateViewModel
 import com.eugene.lift.ui.feature.workout.generator.RoutineGeneratorRoute
+import com.eugene.lift.ui.widget.WidgetLaunchDestination
 import java.time.LocalDate
 
 /**
@@ -43,7 +44,9 @@ import java.time.LocalDate
 fun LiftNavGraph(
     navController: NavHostController,
     settingsRepository: SettingsRepository,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    pendingWidgetDestination: WidgetLaunchDestination? = null,
+    onWidgetDestinationConsumed: () -> Unit = {}
 ) {
     val onboardingComplete by settingsRepository.isOnboardingComplete()
         .collectAsStateWithLifecycle(initialValue = null)
@@ -52,6 +55,35 @@ fun LiftNavGraph(
         true -> com.eugene.lift.ui.navigation.WorkoutRoute as Any
         false -> com.eugene.lift.ui.navigation.OnboardingRoute as Any
         null -> return
+    }
+
+    LaunchedEffect(pendingWidgetDestination, onboardingComplete) {
+        val destination = pendingWidgetDestination ?: return@LaunchedEffect
+        if (onboardingComplete != true) return@LaunchedEffect
+
+        when (destination) {
+            is WidgetLaunchDestination.OpenHistory -> {
+                navController.navigate(com.eugene.lift.ui.navigation.HistoryRoute) {
+                    launchSingleTop = true
+                }
+            }
+            is WidgetLaunchDestination.StartTemplate -> {
+                navController.navigate(ActiveWorkoutRoute(templateId = destination.templateId)) {
+                    launchSingleTop = true
+                }
+            }
+            is WidgetLaunchDestination.StartQuickWorkout -> {
+                navController.navigate(ActiveWorkoutRoute(templateId = null)) {
+                    launchSingleTop = true
+                }
+            }
+            is WidgetLaunchDestination.OpenSession -> {
+                navController.navigate(SessionDetailRoute(destination.sessionId)) {
+                    launchSingleTop = true
+                }
+            }
+        }
+        onWidgetDestinationConsumed()
     }
 
     NavHost(

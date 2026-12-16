@@ -10,7 +10,9 @@ import com.eugene.lift.domain.model.WorkoutSet
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.repository.WorkoutRepository
 import com.eugene.lift.domain.repository.SettingsRepository
+import com.eugene.lift.domain.util.NoOpWidgetRefresher
 import com.eugene.lift.domain.util.WeightConverter
+import com.eugene.lift.domain.util.WidgetRefresher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -24,7 +26,8 @@ import javax.inject.Inject
 class WorkoutRepositoryImpl @Inject constructor(
     private val dao: WorkoutDao,
     // Acceso a preferencias del usuario para unidad de peso
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val widgetRefresher: WidgetRefresher = NoOpWidgetRefresher
 ) : WorkoutRepository {
 
     override fun getHistory(from: LocalDate?, to: LocalDate?): Flow<List<WorkoutSession>> {
@@ -89,10 +92,12 @@ class WorkoutRepositoryImpl @Inject constructor(
         }
 
         dao.saveSessionComplete(sessionEntity, exerciseEntities, setEntities)
+        widgetRefresher.refreshAll()
     }
 
     override suspend fun deleteSession(sessionId: String) {
         dao.deleteSession(sessionId)
+        widgetRefresher.refreshAll()
     }
 
     override fun getPersonalRecord(exerciseId: String): Flow<WorkoutSet?> {

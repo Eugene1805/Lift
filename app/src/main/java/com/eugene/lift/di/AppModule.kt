@@ -41,6 +41,7 @@ import com.eugene.lift.domain.repository.UserProfileRepository
 import com.eugene.lift.domain.repository.WorkoutRepository
 import com.eugene.lift.domain.usecase.exercise.ExerciseImageResolver
 import com.eugene.lift.domain.usecase.workout.StartEmptyWorkoutUseCase
+import com.eugene.lift.domain.util.WidgetRefresher
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -105,14 +106,15 @@ object AppModule {
 
     @Provides
     @Singleton
-    fun provideTemplateRepository(dao: TemplateDao): TemplateRepository = TemplateRepositoryImpl(dao)
+    fun provideTemplateRepository(dao: TemplateDao, widgetRefresher: WidgetRefresher): TemplateRepository = TemplateRepositoryImpl(dao, widgetRefresher)
 
     @Provides
     @Singleton
     fun provideWorkoutRepository(
         dao: WorkoutDao,
-        settingsRepository: SettingsRepository
-    ): WorkoutRepository = WorkoutRepositoryImpl(dao, settingsRepository)
+        settingsRepository: SettingsRepository,
+        widgetRefresher: WidgetRefresher
+    ): WorkoutRepository = WorkoutRepositoryImpl(dao, settingsRepository, widgetRefresher)
 
     @Provides
     @Singleton

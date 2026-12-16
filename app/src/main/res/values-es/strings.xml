@@ -975,5 +975,38 @@
     <string name="share_card_top_lifts">Mejores levantamientos</string>
     <string name="share_card_more_exercises">+ %1$d más</string>
     <string name="share_card_footer">Entrenado con Lift</string>
+
+    <!-- Home Screen Widgets -->
+    <string name="widget_streak_weekly_label">Racha Semanal</string>
+    <string name="widget_streak_weekly_desc">Muestra tu racha semanal y tus días completados L–D</string>
+    <string name="widget_next_routine_label">Siguiente Rutina e Inicio</string>
+    <string name="widget_next_routine_desc">Sugiere la rutina de hoy según tu hábito semanal o rotación</string>
+    <string name="widget_last_workout_label_title">Último Entreno y Volumen</string>
+    <string name="widget_last_workout_desc">Resume tu última sesión y tu volumen de los últimos 7 días</string>
+    <string name="widget_mascot_streak_label">Mascota de Lift</string>
+    <string name="widget_mascot_streak_desc">Muestra a la mascota de Lift y el estado de tu racha</string>
+
+    <string name="widget_streak_value">🔥 %1$d sem</string>
+    <string name="widget_next_label">SIGUIENTE RUTINA</string>
+    <string name="widget_next_usual_day">Habitual los %1$s</string>
+    <string name="widget_next_in_rotation">Sigue en tu split</string>
+    <string name="widget_next_ready">Lista para hoy</string>
+    <string name="widget_next_meta">%1$d ejercicios · %2$d series</string>
+    <string name="widget_next_start_cta">Iniciar</string>
+    <string name="widget_next_quick_title">Entreno Rápido</string>
+    <string name="widget_next_quick_subtitle">Libre</string>
+    <string name="widget_next_quick_meta">Registra series al vuelo</string>
+    <string name="widget_last_workout_label">ÚLTIMO ENTRENO</string>
+    <string name="widget_volume_7d_chip">7d · %1$s</string>
+    <string name="widget_last_empty_title">Sin entrenos aún</string>
+    <string name="widget_last_empty_subtitle">Completa una sesión para ver tu volumen de 7 días</string>
+    <plurals name="widget_pr_count">
+        <item quantity="one">%1$d PR</item>
+        <item quantity="other">%1$d PRs</item>
+    </plurals>
+    <string name="widget_mascot_status_happy">¡Semana asegurada!</string>
+    <string name="widget_mascot_status_celebrating">¡Modo nuevo PR!</string>
+    <string name="widget_mascot_status_motivating">¡Vamos a entrenar!</string>
+    <string name="widget_mascot_status_at_risk">¡Racha en peligro!</string>
 </resources>
 

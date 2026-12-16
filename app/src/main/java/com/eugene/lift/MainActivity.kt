@@ -1,12 +1,15 @@
 package com.eugene.lift
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.getValue
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eugene.lift.common.localization.resolveSupportedLanguageCode
 import com.eugene.lift.common.localization.createLocalizedContext
 import com.eugene.lift.common.work.WorkInitializer
@@ -14,7 +17,10 @@ import com.eugene.lift.data.local.dataStore
 import com.eugene.lift.domain.repository.SettingsRepository
 import com.eugene.lift.domain.usecase.settings.GetSettingsUseCase
 import com.eugene.lift.ui.LiftApp
+import com.eugene.lift.ui.widget.WidgetLaunchDestination
+import com.eugene.lift.ui.widget.toWidgetLaunchDestination
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
@@ -40,6 +46,8 @@ class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var settingsRepository: SettingsRepository
+
+    private val pendingWidgetDestination = MutableStateFlow<WidgetLaunchDestination?>(null)
 
     /**
      * Apply the user's chosen language at the Activity level so that ALL Android windows —
@@ -71,15 +79,26 @@ class MainActivity : ComponentActivity() {
         // Initialize background work (database seeding)
         WorkInitializer.enqueueDatabaseSeeding(this)
 
+        pendingWidgetDestination.value = intent.toWidgetLaunchDestination()
+
         // Set up Compose UI
         setContent {
+            val widgetDestination by pendingWidgetDestination.collectAsStateWithLifecycle()
             LiftApp(
                 getSettingsUseCase = getSettingsUseCase,
-                settingsRepository = settingsRepository
+                settingsRepository = settingsRepository,
+                pendingWidgetDestination = widgetDestination,
+                onWidgetDestinationConsumed = { pendingWidgetDestination.value = null }
             )
         }
 
         Log.i(TAG, "onCreate: MainActivity initialized successfully")
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingWidgetDestination.value = intent.toWidgetLaunchDestination()
     }
 
     override fun onDestroy() {

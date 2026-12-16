@@ -13,6 +13,7 @@ import com.eugene.lift.domain.repository.SettingsRepository
 import com.eugene.lift.ui.components.LiftBottomNavigationBar
 import com.eugene.lift.ui.navigation.BottomNavConfig
 import com.eugene.lift.ui.navigation.LiftNavGraph
+import com.eugene.lift.ui.widget.WidgetLaunchDestination
 
 /**
  * Main app shell that contains the navigation structure and bottom navigation bar.
@@ -23,7 +24,11 @@ import com.eugene.lift.ui.navigation.LiftNavGraph
  * - Contains the navigation graph
  */
 @Composable
-fun MainAppShell(settingsRepository: SettingsRepository) {
+fun MainAppShell(
+    settingsRepository: SettingsRepository,
+    pendingWidgetDestination: WidgetLaunchDestination? = null,
+    onWidgetDestinationConsumed: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val bottomNavItems = BottomNavConfig.getBottomNavItems()
 
@@ -48,6 +53,8 @@ fun MainAppShell(settingsRepository: SettingsRepository) {
         LiftNavGraph(
             navController = navController,
             settingsRepository = settingsRepository,
+            pendingWidgetDestination = pendingWidgetDestination,
+            onWidgetDestinationConsumed = onWidgetDestinationConsumed,
             modifier = Modifier.padding(innerPadding)
         )
     }

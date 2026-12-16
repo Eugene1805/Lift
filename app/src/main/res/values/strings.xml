@@ -1080,5 +1080,8 @@
     <string name="weekly_summary_one_message">You completed 1 workout this week! 🔥 Keep the streak alive.</string>
     <string name="weekly_summary_multi_message">You completed %1$d workouts this week! 🔥</string>
     <string name="weekly_summary_zero_message">Ready to start strong next week? Pick up right where you left off.</string>
+
+    <!-- History Pagination -->
+    <string name="history_load_more">Load older workouts</string>
 </resources>
 

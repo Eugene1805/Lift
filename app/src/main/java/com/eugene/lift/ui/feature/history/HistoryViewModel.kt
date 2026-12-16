@@ -12,6 +12,7 @@ import com.eugene.lift.domain.usecase.history.GetWorkoutHistoryUseCase
 import com.eugene.lift.domain.usecase.settings.GetSettingsUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -23,6 +24,39 @@ import java.time.format.FormatStyle
 import java.util.Locale
 import javax.inject.Inject
 
+internal const val HISTORY_PAGE_SIZE = 30
+
+internal data class PaginatedSessions(
+    val visible: List<WorkoutSession>,
+    val hasMore: Boolean,
+    val totalCount: Int
+)
+
+internal fun paginateHistorySessions(
+    sessions: List<WorkoutSession>,
+    limit: Int
+): PaginatedSessions {
+    val safeLimit = limit.coerceAtLeast(1)
+    val visible = if (sessions.size <= safeLimit) sessions else sessions.take(safeLimit)
+    return PaginatedSessions(
+        visible = visible,
+        hasMore = sessions.size > visible.size,
+        totalCount = sessions.size
+    )
+}
+
+internal fun requiredLimitForDate(
+    sessions: List<WorkoutSession>,
+    targetDate: LocalDate,
+    currentLimit: Int,
+    pageSize: Int = HISTORY_PAGE_SIZE
+): Int {
+    val index = sessions.indexOfFirst { it.date.toLocalDate() == targetDate }
+    if (index < 0 || index < currentLimit) return currentLimit
+    val safePage = pageSize.coerceAtLeast(1)
+    return ((index / safePage) + 1) * safePage
+}
+
 sealed interface HistoryUiItem {
     data class Header(val title: String) : HistoryUiItem
     data class SessionItem(val session: WorkoutSession) : HistoryUiItem
@@ -30,7 +64,9 @@ sealed interface HistoryUiItem {
 
 data class HistoryFeedState(
     val items: List<HistoryUiItem> = emptyList(),
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
+    val hasMore: Boolean = false,
+    val totalSessions: Int = 0
 )
 
 @HiltViewModel
@@ -47,13 +83,21 @@ class HistoryViewModel @Inject constructor(
         .map { it.languageCode.ifBlank { systemLanguageCode() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), systemLanguageCode())
 
+    private val visibleLimit = MutableStateFlow(HISTORY_PAGE_SIZE)
+    private var latestSessions: List<WorkoutSession> = emptyList()
+
     val feedState: StateFlow<HistoryFeedState> = combine(
         getWorkoutHistoryUseCase(),
-        languageCode
-    ) { sessions, lang ->
+        languageCode,
+        visibleLimit
+    ) { sessions, lang, limit ->
+        latestSessions = sessions
+        val page = paginateHistorySessions(sessions, limit)
         HistoryFeedState(
-            items = groupSessionsByDate(sessions, lang),
-            isLoading = false
+            items = groupSessionsByDate(page.visible, lang),
+            isLoading = false,
+            hasMore = page.hasMore,
+            totalSessions = page.totalCount
         )
     }.stateIn(
         scope = viewModelScope,
@@ -68,6 +112,20 @@ class HistoryViewModel @Inject constructor(
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+    fun loadMoreSessions() {
+        val currentTotal = latestSessions.size
+        if (visibleLimit.value < currentTotal) {
+            visibleLimit.value += HISTORY_PAGE_SIZE
+        }
+    }
+
+    fun ensureDateVisible(date: LocalDate) {
+        val required = requiredLimitForDate(latestSessions, date, visibleLimit.value)
+        if (required > visibleLimit.value) {
+            visibleLimit.value = required
+        }
+    }
 
     private fun groupSessionsByDate(sessions: List<WorkoutSession>, languageCode: String): List<HistoryUiItem> {
         if (sessions.isEmpty()) return emptyList()

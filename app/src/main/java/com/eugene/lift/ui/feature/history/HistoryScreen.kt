@@ -118,6 +118,10 @@ fun HistoryRoute(
     val userSettings by viewModel.userSettings.collectAsStateWithLifecycle()
     val profileUiState by profileViewModel.uiState.collectAsStateWithLifecycle()
 
+    LaunchedEffect(scrollToDate) {
+        scrollToDate?.let { viewModel.ensureDateVisible(it) }
+    }
+
     val profileActions = remember(profileViewModel, onEditProfileClick) {
         HistoryProfileActions(
             onEditProfileClick = onEditProfileClick,
@@ -133,6 +137,8 @@ fun HistoryRoute(
     HistoryScreen(
         historyItems = feedState.items,
         isHistoryLoading = feedState.isLoading,
+        hasMoreHistory = feedState.hasMore,
+        onLoadMoreHistory = viewModel::loadMoreSessions,
         userSettings = userSettings,
         profileUiState = profileUiState,
         profileActions = profileActions,
@@ -150,6 +156,8 @@ fun HistoryScreen(
     historyItems: List<HistoryUiItem>,
     userSettings: UserSettings,
     isHistoryLoading: Boolean = false,
+    hasMoreHistory: Boolean = false,
+    onLoadMoreHistory: () -> Unit = {},
     profileUiState: ProfileUiState = ProfileUiState(isLoading = false),
     profileActions: HistoryProfileActions = HistoryProfileActions(),
     onSessionClick: (String) -> Unit,
@@ -182,6 +190,8 @@ fun HistoryScreen(
         profileActions = profileActions,
         historyItems = historyItems,
         isHistoryLoading = isHistoryLoading,
+        hasMoreHistory = hasMoreHistory,
+        onLoadMoreHistory = onLoadMoreHistory,
         userSettings = userSettings,
         listState = listState,
         onSessionClick = onSessionClick,
@@ -199,6 +209,8 @@ private fun HistoryScaffold(
     profileActions: HistoryProfileActions,
     historyItems: List<HistoryUiItem>,
     isHistoryLoading: Boolean,
+    hasMoreHistory: Boolean,
+    onLoadMoreHistory: () -> Unit,
     userSettings: UserSettings,
     listState: LazyListState,
     onSessionClick: (String) -> Unit,
@@ -223,6 +235,8 @@ private fun HistoryScaffold(
             profileActions = profileActions,
             historyItems = historyItems,
             isHistoryLoading = isHistoryLoading,
+            hasMoreHistory = hasMoreHistory,
+            onLoadMoreHistory = onLoadMoreHistory,
             userSettings = userSettings,
             listState = listState,
             innerPadding = innerPadding,
@@ -312,11 +326,23 @@ private fun HistoryContent(
     profileActions: HistoryProfileActions,
     historyItems: List<HistoryUiItem>,
     isHistoryLoading: Boolean,
+    hasMoreHistory: Boolean,
+    onLoadMoreHistory: () -> Unit,
     userSettings: UserSettings,
     listState: LazyListState,
     innerPadding: PaddingValues,
     onSessionClick: (String) -> Unit
 ) {
+    val lastVisibleIndex by remember {
+        derivedStateOf { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+    }
+    LaunchedEffect(lastVisibleIndex, hasMoreHistory, historyItems.size) {
+        val totalItems = listState.layoutInfo.totalItemsCount
+        if (hasMoreHistory && totalItems > 0 && lastVisibleIndex >= totalItems - 3) {
+            onLoadMoreHistory()
+        }
+    }
+
     LazyColumn(
         state = listState,
         contentPadding = PaddingValues(top = 16.dp, bottom = 16.dp),
@@ -351,6 +377,20 @@ private fun HistoryContent(
                     userSettings = userSettings,
                     onSessionClick = onSessionClick
                 )
+            }
+            if (hasMoreHistory) {
+                item(key = "history_load_more", contentType = "history_load_more") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        TextButton(onClick = onLoadMoreHistory) {
+                            Text(text = stringResource(R.string.history_load_more))
+                        }
+                    }
+                }
             }
         }
     }

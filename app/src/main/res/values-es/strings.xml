@@ -1076,5 +1076,8 @@
     <string name="weekly_summary_one_message">¡Completaste 1 entrenamiento esta semana! 🔥 Mantén viva la racha.</string>
     <string name="weekly_summary_multi_message">¡Completaste %1$d entrenamientos esta semana! 🔥</string>
     <string name="weekly_summary_zero_message">¿Listo para arrancar con fuerza esta semana? Retoma tu rutina cuando quieras.</string>
+
+    <!-- History Pagination -->
+    <string name="history_load_more">Cargar entrenamientos anteriores</string>
 </resources>
 

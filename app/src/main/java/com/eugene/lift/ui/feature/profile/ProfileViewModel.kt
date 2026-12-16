@@ -22,13 +22,17 @@ import com.eugene.lift.domain.usecase.profile.HeatmapWindow
 import com.eugene.lift.domain.usecase.profile.MascotMoodResolver
 import com.eugene.lift.domain.usecase.profile.TrainingInsightsAnalyzer
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
 import java.time.LocalDate
 import javax.inject.Inject
@@ -106,6 +110,7 @@ class ProfileViewModel @Inject constructor(
 
     // Active progression observation jobs, keyed by exerciseId
     private val progressionJobs = mutableMapOf<String, Job>()
+    private var statsCalculationJob: Job? = null
 
     init {
         loadSettings()
@@ -117,12 +122,13 @@ class ProfileViewModel @Inject constructor(
 
     private fun loadSettings() {
         viewModelScope.launch {
-            settingsRepository.getSettings().collect { settings ->
-                _uiState.value = _uiState.value.copy(
-                    weightUnit = settings.weightUnit
-                )
-                calculateStats()
-            }
+            settingsRepository.getSettings()
+                .map { it.weightUnit }
+                .distinctUntilChanged()
+                .collect { unit ->
+                    _uiState.value = _uiState.value.copy(weightUnit = unit)
+                    calculateStats()
+                }
         }
     }
 
@@ -215,10 +221,14 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun setHeatmapWindow(window: HeatmapWindow) {
-        _uiState.value = _uiState.value.copy(
-            heatmapWindow = window,
-            bodyPartFrequencies = bodyPartFrequencyCalculator.calculate(allSessions, window, LocalDate.now())
-        )
+        _uiState.value = _uiState.value.copy(heatmapWindow = window)
+        val sessionsSnapshot = allSessions
+        viewModelScope.launch {
+            val computed = withContext(Dispatchers.Default) {
+                bodyPartFrequencyCalculator.calculate(sessionsSnapshot, window, LocalDate.now())
+            }
+            _uiState.value = _uiState.value.copy(bodyPartFrequencies = computed)
+        }
     }
 
     fun showExercisePicker() {
@@ -252,42 +262,49 @@ class ProfileViewModel @Inject constructor(
     // ── Stats calculation ────────────────────────────────────────────────────
 
     private fun calculateStats() {
-        val range = _uiState.value.selectedTimeRange
-        val now = LocalDate.now()
-        val workoutDays = allSessions.map { it.date.toLocalDate() }.toSet()
-        val weekStart = statsCalculator.weekStartOf(now)
-        val weekEnd = weekStart.plusDays(6)
-        val sessionsThisWeek = allSessions.filter { session ->
-            val date = session.date.toLocalDate()
-            !date.isBefore(weekStart) && !date.isAfter(weekEnd)
-        }
-        val currentStreak = statsCalculator.calculateCurrentWeekStreak(workoutDays, now)
-        val longestStreak = statsCalculator.calculateLongestWeekStreak(workoutDays)
-        val activeDays = sessionsThisWeek.map { it.date.toLocalDate().dayOfWeek }.toSet()
-
+        val snapshot = allSessions
         val currentState = _uiState.value
-        val insights = insightsAnalyzer.analyze(allSessions, now)
-        val bodyPartFrequencies = bodyPartFrequencyCalculator.calculate(
-            sessions = allSessions,
-            window = currentState.heatmapWindow,
-            today = now
-        )
+        val range = currentState.selectedTimeRange
+        val heatmapWindow = currentState.heatmapWindow
+        val weightUnit = currentState.weightUnit
 
-        _uiState.value = currentState.copy(
-            stats = statsCalculator.calculateStats(allSessions, range, now),
-            currentStreak = currentStreak,
-            longestStreak = longestStreak,
-            totalWorkouts = allSessions.size,
-            mascotMood = mascotMoodResolver.resolve(
-                currentStreak = currentStreak,
-                workedOutThisWeek = sessionsThisWeek.isNotEmpty(),
-                today = now
-            ),
-            activeDaysThisWeek = activeDays,
-            weeklyWorkoutsCount = sessionsThisWeek.size,
-            achievements = achievementEvaluator.evaluate(allSessions, currentState.weightUnit),
-            insights = insights,
-            bodyPartFrequencies = bodyPartFrequencies
-        )
+        statsCalculationJob?.cancel()
+        statsCalculationJob = viewModelScope.launch {
+            val computed = withContext(Dispatchers.Default) {
+                val now = LocalDate.now()
+                val workoutDays = snapshot.map { it.date.toLocalDate() }.toSet()
+                val weekStart = statsCalculator.weekStartOf(now)
+                val weekEnd = weekStart.plusDays(6)
+                val sessionsThisWeek = snapshot.filter { session ->
+                    val date = session.date.toLocalDate()
+                    !date.isBefore(weekStart) && !date.isAfter(weekEnd)
+                }
+                val currentStreak = statsCalculator.calculateCurrentWeekStreak(workoutDays, now)
+                val longestStreak = statsCalculator.calculateLongestWeekStreak(workoutDays)
+                val activeDays = sessionsThisWeek.map { it.date.toLocalDate().dayOfWeek }.toSet()
+
+                _uiState.value.copy(
+                    stats = statsCalculator.calculateStats(snapshot, range, now),
+                    currentStreak = currentStreak,
+                    longestStreak = longestStreak,
+                    totalWorkouts = snapshot.size,
+                    mascotMood = mascotMoodResolver.resolve(
+                        currentStreak = currentStreak,
+                        workedOutThisWeek = sessionsThisWeek.isNotEmpty(),
+                        today = now
+                    ),
+                    activeDaysThisWeek = activeDays,
+                    weeklyWorkoutsCount = sessionsThisWeek.size,
+                    achievements = achievementEvaluator.evaluate(snapshot, weightUnit),
+                    insights = insightsAnalyzer.analyze(snapshot, now),
+                    bodyPartFrequencies = bodyPartFrequencyCalculator.calculate(
+                        sessions = snapshot,
+                        window = heatmapWindow,
+                        today = now
+                    )
+                )
+            }
+            _uiState.value = computed
+        }
     }
 }

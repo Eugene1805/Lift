@@ -1,5 +1,6 @@
 package com.eugene.lift.ui.feature.share
 
+import android.graphics.Typeface
 import androidx.compose.runtime.Immutable
 import com.eugene.lift.domain.model.ShareLiftHighlight
 import com.eugene.lift.domain.model.WeightUnit
@@ -7,6 +8,7 @@ import com.eugene.lift.domain.model.WorkoutCompletionSummary
 import com.eugene.lift.domain.model.WorkoutSession
 import com.eugene.lift.domain.util.ShareHighlightExtractor
 import java.time.LocalDate
+import java.util.Locale
 
 enum class ShareCardFormat(val widthPx: Int, val heightPx: Int) {
     STORY_9_16(1080, 1920),
@@ -18,6 +20,14 @@ enum class ShareCardTheme {
     DARK,
     LIGHT
 }
+
+@Immutable
+data class ShareCardTypefaces(
+    val displayBold: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD),
+    val displaySemiBold: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD),
+    val bodyRegular: Typeface = Typeface.SANS_SERIF,
+    val bodyBold: Typeface = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+)
 
 @Immutable
 data class ShareWorkoutData(
@@ -40,10 +50,12 @@ data class ShareCardLabels(
     val exercisesLabel: String,
     val prBadgeText: String,
     val topLiftsLabel: String,
+    val moreExercisesPattern: String,
     val footerTagline: String,
     val unitLabel: String,
     val formattedDuration: String,
-    val formattedDate: String
+    val formattedDate: String,
+    val locale: Locale = Locale.getDefault()
 )
 
 fun WorkoutCompletionSummary.toShareWorkoutData(): ShareWorkoutData = ShareWorkoutData(

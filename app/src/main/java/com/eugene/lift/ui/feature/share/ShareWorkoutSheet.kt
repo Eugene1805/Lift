@@ -1,6 +1,7 @@
 package com.eugene.lift.ui.feature.share
 
 import android.graphics.Bitmap
+import android.graphics.Typeface
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -51,6 +52,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -58,6 +60,8 @@ import androidx.compose.ui.unit.dp
 import com.eugene.lift.R
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.ui.feature.history.formatDuration
+import com.eugene.lift.ui.theme.bodyFontFamily
+import com.eugene.lift.ui.theme.displayFontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -81,8 +85,9 @@ fun ShareWorkoutSheet(
 
     val accentArgb = MaterialTheme.colorScheme.primary.toArgb()
     val labels = rememberShareCardLabels(data)
+    val typefaces = rememberShareCardTypefaces()
 
-    LaunchedEffect(data, selectedFormat, selectedTheme, accentArgb, labels) {
+    LaunchedEffect(data, selectedFormat, selectedTheme, accentArgb, labels, typefaces) {
         val rendered = withContext(Dispatchers.Default) {
             WorkoutShareCardRenderer.renderBitmap(
                 context = context,
@@ -90,7 +95,8 @@ fun ShareWorkoutSheet(
                 format = selectedFormat,
                 cardTheme = selectedTheme,
                 accentColorArgb = accentArgb,
-                labels = labels
+                labels = labels,
+                typefaces = typefaces
             )
         }
         previewBitmap = rendered
@@ -313,6 +319,7 @@ private fun rememberShareCardLabels(data: ShareWorkoutData): ShareCardLabels {
         ""
     }
     val topLiftsLabel = stringResource(R.string.share_card_top_lifts)
+    val moreExercisesPattern = stringResource(R.string.share_card_more_exercises)
     val footerTagline = stringResource(R.string.share_card_footer)
     val unitLabel = stringResource(
         if (data.weightUnit == WeightUnit.LBS) R.string.unit_lbs else R.string.unit_kg
@@ -330,10 +337,12 @@ private fun rememberShareCardLabels(data: ShareWorkoutData): ShareCardLabels {
         exercisesLabel,
         prBadgeText,
         topLiftsLabel,
+        moreExercisesPattern,
         footerTagline,
         unitLabel,
         formattedDuration,
-        formattedDate
+        formattedDate,
+        locale
     ) {
         ShareCardLabels(
             durationLabel = durationLabel,
@@ -342,10 +351,39 @@ private fun rememberShareCardLabels(data: ShareWorkoutData): ShareCardLabels {
             exercisesLabel = exercisesLabel,
             prBadgeText = prBadgeText,
             topLiftsLabel = topLiftsLabel,
+            moreExercisesPattern = moreExercisesPattern,
             footerTagline = footerTagline,
             unitLabel = unitLabel,
             formattedDuration = formattedDuration,
-            formattedDate = formattedDate
+            formattedDate = formattedDate,
+            locale = locale
+        )
+    }
+}
+
+@Composable
+private fun rememberShareCardTypefaces(): ShareCardTypefaces {
+    val resolver = LocalFontFamilyResolver.current
+    val displayBold by remember(resolver) {
+        resolver.resolve(fontFamily = displayFontFamily, fontWeight = FontWeight.Bold)
+    }
+    val displaySemiBold by remember(resolver) {
+        resolver.resolve(fontFamily = displayFontFamily, fontWeight = FontWeight.SemiBold)
+    }
+    val bodyRegular by remember(resolver) {
+        resolver.resolve(fontFamily = bodyFontFamily, fontWeight = FontWeight.Normal)
+    }
+    val bodyBold by remember(resolver) {
+        resolver.resolve(fontFamily = bodyFontFamily, fontWeight = FontWeight.Bold)
+    }
+
+    return remember(displayBold, displaySemiBold, bodyRegular, bodyBold) {
+        val fallbackBold = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
+        ShareCardTypefaces(
+            displayBold = displayBold as? Typeface ?: fallbackBold,
+            displaySemiBold = displaySemiBold as? Typeface ?: fallbackBold,
+            bodyRegular = bodyRegular as? Typeface ?: Typeface.SANS_SERIF,
+            bodyBold = bodyBold as? Typeface ?: fallbackBold
         )
     }
 }

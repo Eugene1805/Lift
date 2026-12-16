@@ -9,21 +9,23 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.content.FileProvider
 import androidx.core.graphics.ColorUtils
 import com.eugene.lift.R
 import com.eugene.lift.domain.model.ShareLiftHighlight
-import com.eugene.lift.ui.util.WeightFormatters
 import java.io.File
 import java.io.FileOutputStream
+import java.text.NumberFormat
+import java.util.Locale
+import kotlin.math.roundToLong
 
 private data class SharePalette(
     val canvasBackground: Int,
     val cardSurface: Int,
     val tileSurface: Int,
+    val badgeSurface: Int,
     val border: Int,
     val primaryText: Int,
     val secondaryText: Int,
@@ -42,7 +44,8 @@ object WorkoutShareCardRenderer {
         format: ShareCardFormat,
         cardTheme: ShareCardTheme,
         accentColorArgb: Int,
-        labels: ShareCardLabels
+        labels: ShareCardLabels,
+        typefaces: ShareCardTypefaces = ShareCardTypefaces()
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(format.widthPx, format.heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
@@ -57,9 +60,9 @@ object WorkoutShareCardRenderer {
 
         try {
             when (format) {
-                ShareCardFormat.STORY_9_16 -> drawStoryLayout(canvas, data, labels, palette, mascotBitmap)
-                ShareCardFormat.SQUARE_1_1 -> drawSquareLayout(canvas, data, labels, palette, mascotBitmap)
-                ShareCardFormat.TRANSPARENT_STICKER -> drawStickerLayout(canvas, data, labels, palette, mascotBitmap)
+                ShareCardFormat.STORY_9_16 -> drawStoryLayout(canvas, data, labels, palette, typefaces, mascotBitmap)
+                ShareCardFormat.SQUARE_1_1 -> drawSquareLayout(canvas, data, labels, palette, typefaces, mascotBitmap)
+                ShareCardFormat.TRANSPARENT_STICKER -> drawStickerLayout(canvas, data, labels, palette, typefaces, mascotBitmap)
             }
         } finally {
             mascotBitmap?.recycle()
@@ -114,7 +117,8 @@ object WorkoutShareCardRenderer {
                 canvasBackground = if (isTransparent) Color.TRANSPARENT else Color.parseColor("#0F1114"),
                 cardSurface = if (isTransparent) Color.argb(226, 22, 25, 30) else Color.parseColor("#181B20"),
                 tileSurface = if (isTransparent) Color.argb(215, 31, 35, 42) else Color.parseColor("#21252C"),
-                border = Color.argb(80, 255, 255, 255),
+                badgeSurface = Color.argb(255, 42, 47, 56),
+                border = Color.argb(72, 255, 255, 255),
                 primaryText = Color.parseColor("#F4F6F8"),
                 secondaryText = Color.parseColor("#A3AAB6"),
                 accent = effectiveAccent,
@@ -125,6 +129,7 @@ object WorkoutShareCardRenderer {
                 canvasBackground = if (isTransparent) Color.TRANSPARENT else Color.parseColor("#F4F5F7"),
                 cardSurface = if (isTransparent) Color.argb(232, 255, 255, 255) else Color.parseColor("#FFFFFF"),
                 tileSurface = if (isTransparent) Color.argb(220, 240, 242, 246) else Color.parseColor("#F1F3F6"),
+                badgeSurface = Color.argb(255, 226, 230, 237),
                 border = Color.argb(46, 17, 19, 21),
                 primaryText = Color.parseColor("#121417"),
                 secondaryText = Color.parseColor("#5B6370"),
@@ -159,19 +164,28 @@ object WorkoutShareCardRenderer {
         data: ShareWorkoutData,
         labels: ShareCardLabels,
         palette: SharePalette,
+        typefaces: ShareCardTypefaces,
         mascotBitmap: Bitmap?
     ) {
         canvas.drawColor(palette.canvasBackground)
         drawOuterFrame(canvas, padding = 56f, cornerRadius = 52f, palette = palette)
 
-        drawTopBrandRow(canvas, labels.formattedDate, left = 104f, right = 976f, topY = 148f, palette = palette)
+        drawTopBrandRow(
+            canvas = canvas,
+            dateText = labels.formattedDate,
+            left = 104f,
+            right = 976f,
+            topY = 148f,
+            palette = palette,
+            typefaces = typefaces
+        )
 
         drawMascotMedallion(
             canvas = canvas,
             mascot = mascotBitmap,
             cx = 540f,
-            cy = 430f,
-            radius = 152f,
+            cy = 390f,
+            radius = 136f,
             palette = palette
         )
 
@@ -181,12 +195,13 @@ object WorkoutShareCardRenderer {
             hasPr = data.personalRecordCount > 0,
             prBadgeText = labels.prBadgeText,
             centerX = 540f,
-            startY = 665f,
+            startY = 602f,
             maxWidth = 840f,
-            palette = palette
+            palette = palette,
+            typefaces = typefaces
         )
 
-        nextY += 48f
+        nextY += 36f
         nextY = drawStatsGrid(
             canvas = canvas,
             data = data,
@@ -194,25 +209,44 @@ object WorkoutShareCardRenderer {
             left = 104f,
             top = nextY,
             width = 872f,
-            rowHeight = 176f,
-            gap = 24f,
-            palette = palette
+            rowHeight = 160f,
+            gap = 20f,
+            palette = palette,
+            typefaces = typefaces
         )
 
         if (data.topHighlights.isNotEmpty()) {
+            val rowHeight = when {
+                data.topHighlights.size <= 3 -> 90f
+                data.topHighlights.size <= 5 -> 74f
+                else -> 64f
+            }
+            val rowGap = if (data.topHighlights.size >= 6) 11f else 13f
             drawHighlightsSection(
                 canvas = canvas,
                 highlights = data.topHighlights,
+                totalCompletedExercises = data.completedExercises,
                 sectionTitle = labels.topLiftsLabel,
+                morePattern = labels.moreExercisesPattern,
                 left = 104f,
-                top = nextY + 48f,
+                top = nextY + 46f,
                 width = 872f,
-                rowHeight = 98f,
-                palette = palette
+                rowHeight = rowHeight,
+                rowGap = rowGap,
+                palette = palette,
+                typefaces = typefaces,
+                locale = labels.locale
             )
         }
 
-        drawFooter(canvas, labels.footerTagline, centerX = 540f, baselineY = 1810f, palette = palette)
+        drawFooter(
+            canvas = canvas,
+            tagline = labels.footerTagline,
+            centerX = 540f,
+            baselineY = 1816f,
+            palette = palette,
+            typefaces = typefaces
+        )
     }
 
     private fun drawSquareLayout(
@@ -220,19 +254,28 @@ object WorkoutShareCardRenderer {
         data: ShareWorkoutData,
         labels: ShareCardLabels,
         palette: SharePalette,
+        typefaces: ShareCardTypefaces,
         mascotBitmap: Bitmap?
     ) {
         canvas.drawColor(palette.canvasBackground)
         drawOuterFrame(canvas, padding = 42f, cornerRadius = 42f, palette = palette)
 
-        drawTopBrandRow(canvas, labels.formattedDate, left = 84f, right = 996f, topY = 112f, palette = palette)
+        drawTopBrandRow(
+            canvas = canvas,
+            dateText = labels.formattedDate,
+            left = 84f,
+            right = 996f,
+            topY = 108f,
+            palette = palette,
+            typefaces = typefaces
+        )
 
         drawMascotMedallion(
             canvas = canvas,
             mascot = mascotBitmap,
-            cx = 212f,
-            cy = 278f,
-            radius = 106f,
+            cx = 192f,
+            cy = 248f,
+            radius = 90f,
             palette = palette
         )
 
@@ -241,10 +284,11 @@ object WorkoutShareCardRenderer {
             title = data.workoutName,
             hasPr = data.personalRecordCount > 0,
             prBadgeText = labels.prBadgeText,
-            left = 354f,
-            centerY = 276f,
-            maxWidth = 640f,
-            palette = palette
+            left = 314f,
+            centerY = 246f,
+            maxWidth = 682f,
+            palette = palette,
+            typefaces = typefaces
         )
 
         val afterGridY = drawStatsGrid(
@@ -252,27 +296,41 @@ object WorkoutShareCardRenderer {
             data = data,
             labels = labels,
             left = 84f,
-            top = 426f,
+            top = 374f,
             width = 912f,
-            rowHeight = 128f,
-            gap = 20f,
-            palette = palette
+            rowHeight = 108f,
+            gap = 16f,
+            palette = palette,
+            typefaces = typefaces
         )
 
         if (data.topHighlights.isNotEmpty()) {
+            val maxSquareRows = if (data.completedExercises > 4) 3 else 4
             drawHighlightsSection(
                 canvas = canvas,
-                highlights = data.topHighlights.take(2),
+                highlights = data.topHighlights.take(maxSquareRows),
+                totalCompletedExercises = data.completedExercises,
                 sectionTitle = labels.topLiftsLabel,
+                morePattern = labels.moreExercisesPattern,
                 left = 84f,
-                top = afterGridY + 26f,
+                top = afterGridY + 38f,
                 width = 912f,
-                rowHeight = 76f,
-                palette = palette
+                rowHeight = 58f,
+                rowGap = 10f,
+                palette = palette,
+                typefaces = typefaces,
+                locale = labels.locale
             )
         }
 
-        drawFooter(canvas, labels.footerTagline, centerX = 540f, baselineY = 1006f, palette = palette)
+        drawFooter(
+            canvas = canvas,
+            tagline = labels.footerTagline,
+            centerX = 540f,
+            baselineY = 1012f,
+            palette = palette,
+            typefaces = typefaces
+        )
     }
 
     private fun drawStickerLayout(
@@ -280,13 +338,13 @@ object WorkoutShareCardRenderer {
         data: ShareWorkoutData,
         labels: ShareCardLabels,
         palette: SharePalette,
+        typefaces: ShareCardTypefaces,
         mascotBitmap: Bitmap?
     ) {
         canvas.drawColor(Color.TRANSPARENT)
 
-        // Top floating mascot overlapping top-center of translucent sticker card
-        val cardTop = 185f
-        val cardRect = RectF(72f, cardTop, 1008f, 996f)
+        val cardTop = 158f
+        val cardRect = RectF(72f, cardTop, 1008f, 1006f)
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.cardSurface
             style = Paint.Style.FILL
@@ -303,8 +361,8 @@ object WorkoutShareCardRenderer {
             canvas = canvas,
             mascot = mascotBitmap,
             cx = 540f,
-            cy = 185f,
-            radius = 122f,
+            cy = 158f,
+            radius = 104f,
             palette = palette
         )
 
@@ -314,9 +372,10 @@ object WorkoutShareCardRenderer {
             hasPr = data.personalRecordCount > 0,
             prBadgeText = labels.prBadgeText,
             centerX = 540f,
-            startY = 368f,
+            startY = 318f,
             maxWidth = 820f,
-            palette = palette
+            palette = palette,
+            typefaces = typefaces
         )
 
         val afterGridY = drawStatsGrid(
@@ -324,35 +383,41 @@ object WorkoutShareCardRenderer {
             data = data,
             labels = labels,
             left = 114f,
-            top = nextY + 26f,
+            top = nextY + 22f,
             width = 852f,
-            rowHeight = 124f,
-            gap = 18f,
-            palette = palette
+            rowHeight = 104f,
+            gap = 14f,
+            palette = palette,
+            typefaces = typefaces
         )
 
         if (data.topHighlights.isNotEmpty()) {
+            val maxStickerRows = if (data.completedExercises > 3) 2 else 3
             drawHighlightsSection(
                 canvas = canvas,
-                highlights = data.topHighlights.take(2),
+                highlights = data.topHighlights.take(maxStickerRows),
+                totalCompletedExercises = data.completedExercises,
                 sectionTitle = labels.topLiftsLabel,
+                morePattern = labels.moreExercisesPattern,
                 left = 114f,
-                top = afterGridY + 22f,
+                top = afterGridY + 34f,
                 width = 852f,
-                rowHeight = 70f,
-                palette = palette
+                rowHeight = 56f,
+                rowGap = 10f,
+                palette = palette,
+                typefaces = typefaces,
+                locale = labels.locale
             )
         }
 
-        // Minimal LIFT brand + date stamp inside bottom strip
         val stampPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.secondaryText
             textSize = 26f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            letterSpacing = 0.14f
+            typeface = typefaces.displaySemiBold
+            letterSpacing = 0.03f
             textAlign = Paint.Align.CENTER
         }
-        canvas.drawText("LIFT  •  ${labels.formattedDate.uppercase()}", 540f, 962f, stampPaint)
+        canvas.drawText("Lift  ·  ${labels.formattedDate}", 540f, 974f, stampPaint)
     }
 
     private fun drawOuterFrame(
@@ -381,30 +446,24 @@ object WorkoutShareCardRenderer {
         left: Float,
         right: Float,
         topY: Float,
-        palette: SharePalette
+        palette: SharePalette,
+        typefaces: ShareCardTypefaces
     ) {
         val brandPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.primaryText
-            textSize = 36f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            letterSpacing = 0.22f
+            textSize = 40f
+            typeface = typefaces.displayBold
+            letterSpacing = 0.01f
             textAlign = Paint.Align.LEFT
         }
         val datePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.secondaryText
-            textSize = 28f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+            textSize = 27f
+            typeface = typefaces.bodyRegular
             textAlign = Paint.Align.RIGHT
         }
-        canvas.drawText("LIFT", left, topY, brandPaint)
+        canvas.drawText("Lift", left, topY, brandPaint)
         canvas.drawText(dateText, right, topY, datePaint)
-
-        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = palette.accent
-            style = Paint.Style.FILL
-        }
-        val brandWidth = brandPaint.measureText("LIFT")
-        canvas.drawCircle(left + brandWidth + 16f, topY - 12f, 7f, dotPaint)
     }
 
     private fun drawMascotMedallion(
@@ -443,21 +502,22 @@ object WorkoutShareCardRenderer {
         centerX: Float,
         startY: Float,
         maxWidth: Float,
-        palette: SharePalette
+        palette: SharePalette,
+        typefaces: ShareCardTypefaces
     ): Float {
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.primaryText
-            textSize = 58f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = 54f
+            typeface = typefaces.displayBold
             textAlign = Paint.Align.CENTER
         }
         val ellipsizedTitle = TextUtils.ellipsize(title, titlePaint, maxWidth, TextUtils.TruncateAt.END).toString()
         canvas.drawText(ellipsizedTitle, centerX, startY, titlePaint)
 
-        var bottomY = startY + 22f
+        var bottomY = startY + 20f
         if (hasPr) {
-            val pillTop = startY + 34f
-            bottomY = drawPrBadgePill(canvas, prBadgeText, centerX, pillTop, centered = true, palette = palette)
+            val pillTop = startY + 30f
+            bottomY = drawPrBadgePill(canvas, prBadgeText, centerX, pillTop, centered = true, palette = palette, typefaces = typefaces)
         }
         return bottomY
     }
@@ -470,20 +530,21 @@ object WorkoutShareCardRenderer {
         left: Float,
         centerY: Float,
         maxWidth: Float,
-        palette: SharePalette
+        palette: SharePalette,
+        typefaces: ShareCardTypefaces
     ) {
         val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.primaryText
-            textSize = 48f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = 44f
+            typeface = typefaces.displayBold
             textAlign = Paint.Align.LEFT
         }
         val ellipsized = TextUtils.ellipsize(title, titlePaint, maxWidth, TextUtils.TruncateAt.END).toString()
-        val baselineY = if (hasPr) centerY - 12f else centerY + 16f
+        val baselineY = if (hasPr) centerY - 12f else centerY + 14f
         canvas.drawText(ellipsized, left, baselineY, titlePaint)
 
         if (hasPr) {
-            drawPrBadgePill(canvas, prBadgeText, left, baselineY + 22f, centered = false, palette = palette)
+            drawPrBadgePill(canvas, prBadgeText, left, baselineY + 20f, centered = false, palette = palette, typefaces = typefaces)
         }
     }
 
@@ -493,22 +554,23 @@ object WorkoutShareCardRenderer {
         anchorX: Float,
         topY: Float,
         centered: Boolean,
-        palette: SharePalette
+        palette: SharePalette,
+        typefaces: ShareCardTypefaces
     ): Float {
         val badgePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.accent
-            textSize = 26f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = 25f
+            typeface = typefaces.displayBold
         }
         val textWidth = badgePaint.measureText(text)
-        val pillWidth = textWidth + 56f
-        val pillHeight = 52f
+        val pillWidth = textWidth + 52f
+        val pillHeight = 48f
         val left = if (centered) anchorX - pillWidth / 2f else anchorX
         val rect = RectF(left, topY, left + pillWidth, topY + pillHeight)
 
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.accent
-            alpha = 48
+            alpha = 46
             style = Paint.Style.FILL
         }
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -534,10 +596,11 @@ object WorkoutShareCardRenderer {
         width: Float,
         rowHeight: Float,
         gap: Float,
-        palette: SharePalette
+        palette: SharePalette,
+        typefaces: ShareCardTypefaces
     ): Float {
         val cellWidth = (width - gap) / 2f
-        val volumeText = "${WeightFormatters.formatWeight(data.totalVolume, data.weightUnit)} ${labels.unitLabel}"
+        val volumeText = "${formatVolumeNumber(data.totalVolume, labels.locale)} ${labels.unitLabel}"
 
         val entries = listOf(
             labels.formattedDuration to labels.durationLabel,
@@ -551,10 +614,20 @@ object WorkoutShareCardRenderer {
             val row = index / 2
             val x = left + col * (cellWidth + gap)
             val y = top + row * (rowHeight + gap)
-            drawStatTile(canvas, RectF(x, y, x + cellWidth, y + rowHeight), value, label, palette)
+            drawStatTile(canvas, RectF(x, y, x + cellWidth, y + rowHeight), value, label, palette, typefaces)
         }
 
         return top + 2 * rowHeight + gap
+    }
+
+    private fun formatVolumeNumber(value: Double, locale: Locale): String {
+        if (value <= 0.0) return "0"
+        val rounded = (value * 2.0).roundToLong() / 2.0
+        val nf = NumberFormat.getNumberInstance(locale).apply {
+            maximumFractionDigits = if (rounded % 1.0 == 0.0) 0 else 1
+            minimumFractionDigits = 0
+        }
+        return nf.format(rounded)
     }
 
     private fun drawStatTile(
@@ -562,7 +635,8 @@ object WorkoutShareCardRenderer {
         rect: RectF,
         value: String,
         label: String,
-        palette: SharePalette
+        palette: SharePalette,
+        typefaces: ShareCardTypefaces
     ) {
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.tileSurface
@@ -573,25 +647,26 @@ object WorkoutShareCardRenderer {
             style = Paint.Style.STROKE
             strokeWidth = 1.5f
         }
-        canvas.drawRoundRect(rect, 26f, 26f, bgPaint)
-        canvas.drawRoundRect(rect, 26f, 26f, borderPaint)
+        canvas.drawRoundRect(rect, 24f, 24f, bgPaint)
+        canvas.drawRoundRect(rect, 24f, 24f, borderPaint)
 
+        val large = rect.height() >= 140f
         val valuePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.primaryText
-            textSize = if (rect.height() >= 150f) 48f else 38f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            textSize = if (large) 46f else 34f
+            typeface = typefaces.displayBold
             textAlign = Paint.Align.LEFT
         }
         val labelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.secondaryText
-            textSize = if (rect.height() >= 150f) 26f else 22f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
+            textSize = if (large) 25f else 21f
+            typeface = typefaces.bodyRegular
             textAlign = Paint.Align.LEFT
         }
-        val textLeft = rect.left + 28f
-        val ellipsizedValue = TextUtils.ellipsize(value, valuePaint, rect.width() - 56f, TextUtils.TruncateAt.END).toString()
+        val textLeft = rect.left + 26f
+        val ellipsizedValue = TextUtils.ellipsize(value, valuePaint, rect.width() - 52f, TextUtils.TruncateAt.END).toString()
         val valY = rect.centerY() - 2f
-        val lblY = valY + if (rect.height() >= 150f) 38f else 30f
+        val lblY = valY + if (large) 36f else 28f
         canvas.drawText(ellipsizedValue, textLeft, valY, valuePaint)
         canvas.drawText(label.uppercase(), textLeft, lblY, labelPaint)
     }
@@ -599,53 +674,95 @@ object WorkoutShareCardRenderer {
     private fun drawHighlightsSection(
         canvas: Canvas,
         highlights: List<ShareLiftHighlight>,
+        totalCompletedExercises: Int,
         sectionTitle: String,
+        morePattern: String,
         left: Float,
         top: Float,
         width: Float,
         rowHeight: Float,
-        palette: SharePalette
+        rowGap: Float,
+        palette: SharePalette,
+        typefaces: ShareCardTypefaces,
+        locale: Locale
     ) {
         val headerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.secondaryText
-            textSize = 24f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
-            letterSpacing = 0.10f
+            textSize = 22f
+            typeface = typefaces.displaySemiBold
+            letterSpacing = 0.08f
             textAlign = Paint.Align.LEFT
         }
-        canvas.drawText(sectionTitle.uppercase(), left, top, headerPaint)
+        canvas.drawText(sectionTitle.uppercase(locale), left, top, headerPaint)
 
-        var y = top + 20f
+        var y = top + 16f
+        val compact = rowHeight < 70f
+        val fontSize = if (compact) 24f else 27f
+
         highlights.forEach { item ->
             val rect = RectF(left, y, left + width, y + rowHeight)
             val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.tileSurface
                 style = Paint.Style.FILL
             }
-            canvas.drawRoundRect(rect, 20f, 20f, bgPaint)
+            canvas.drawRoundRect(rect, 18f, 18f, bgPaint)
+
+            var nameStartX = left + 20f
+            if (item.completedSets > 0) {
+                val badgeWidth = if (compact) 52f else 58f
+                val badgeHeight = rowHeight * 0.58f
+                val badgeTop = rect.centerY() - badgeHeight / 2f
+                val badgeRect = RectF(nameStartX, badgeTop, nameStartX + badgeWidth, badgeTop + badgeHeight)
+                val badgeBg = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = palette.badgeSurface
+                    style = Paint.Style.FILL
+                }
+                canvas.drawRoundRect(badgeRect, badgeHeight / 2f, badgeHeight / 2f, badgeBg)
+
+                val badgeTextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = palette.primaryText
+                    textSize = if (compact) 21f else 23f
+                    typeface = typefaces.displayBold
+                    textAlign = Paint.Align.CENTER
+                }
+                canvas.drawText("${item.completedSets}×", badgeRect.centerX(), rect.centerY() + (fontSize * 0.30f), badgeTextPaint)
+                nameStartX = badgeRect.right + 14f
+            }
 
             val namePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = palette.primaryText
-                textSize = 28f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textSize = fontSize
+                typeface = typefaces.bodyBold
                 textAlign = Paint.Align.LEFT
             }
             val bestPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
                 color = if (item.isPr) palette.accent else palette.secondaryText
-                textSize = 28f
-                typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                textSize = fontSize
+                typeface = typefaces.displaySemiBold
                 textAlign = Paint.Align.RIGHT
             }
-            val rightLabel = if (item.isPr) "PR • ${item.bestSetDisplay}" else item.bestSetDisplay
+            val rightLabel = if (item.isPr) "PR · ${item.bestSetDisplay}" else item.bestSetDisplay
             val rightWidth = bestPaint.measureText(rightLabel)
-            val maxNameWidth = (width - rightWidth - 72f).coerceAtLeast(160f)
+            val maxNameWidth = (rect.right - 22f - rightWidth - 20f - nameStartX).coerceAtLeast(140f)
             val ellipsizedName = TextUtils.ellipsize(item.exerciseName, namePaint, maxNameWidth, TextUtils.TruncateAt.END).toString()
 
-            val textBaseline = rect.centerY() + 10f
-            canvas.drawText(ellipsizedName, left + 26f, textBaseline, namePaint)
-            canvas.drawText(rightLabel, rect.right - 26f, textBaseline, bestPaint)
+            val textBaseline = rect.centerY() + (fontSize * 0.34f)
+            canvas.drawText(ellipsizedName, nameStartX, textBaseline, namePaint)
+            canvas.drawText(rightLabel, rect.right - 22f, textBaseline, bestPaint)
 
-            y += rowHeight + 14f
+            y += rowHeight + rowGap
+        }
+
+        val remaining = totalCompletedExercises - highlights.size
+        if (remaining > 0) {
+            val morePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = palette.secondaryText
+                textSize = 22f
+                typeface = typefaces.bodyRegular
+                textAlign = Paint.Align.CENTER
+            }
+            val moreText = String.format(locale, morePattern, remaining)
+            canvas.drawText(moreText, left + width / 2f, y + 20f, morePaint)
         }
     }
 
@@ -654,13 +771,14 @@ object WorkoutShareCardRenderer {
         tagline: String,
         centerX: Float,
         baselineY: Float,
-        palette: SharePalette
+        palette: SharePalette,
+        typefaces: ShareCardTypefaces
     ) {
         val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.secondaryText
-            textSize = 26f
-            typeface = Typeface.create(Typeface.DEFAULT, Typeface.NORMAL)
-            letterSpacing = 0.08f
+            textSize = 25f
+            typeface = typefaces.bodyRegular
+            letterSpacing = 0.04f
             textAlign = Paint.Align.CENTER
         }
         canvas.drawText(tagline, centerX, baselineY, footerPaint)

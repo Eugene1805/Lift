@@ -23,7 +23,7 @@ class ShareWorkoutMapperTest {
     fun `WorkoutCompletionSummary maps fields and highlights cleanly`() {
         val date = LocalDate.of(2026, 4, 15)
         val highlights = listOf(
-            ShareLiftHighlight("Bench Press", "100 kg × 5", isPr = true)
+            ShareLiftHighlight("Bench Press", "100 kg × 5", isPr = true, completedSets = 4)
         )
         val summary = WorkoutCompletionSummary(
             workoutName = "Push Day",
@@ -52,35 +52,68 @@ class ShareWorkoutMapperTest {
     }
 
     @Test
-    fun `WorkoutSession mapper prioritizes PR exercises then top volume and caps at 3`() {
+    fun `WorkoutSession mapper keeps natural order and set counts when up to 6 exercises`() {
         val session = WorkoutSession(
-            id = "s1",
+            id = "s_upper",
             templateId = null,
             name = "Upper A",
             date = LocalDateTime.of(2026, 4, 15, 18, 30),
-            durationSeconds = 2700L,
+            durationSeconds = 3200L,
             exercises = listOf(
-                sessionExercise("Bench Press", weight = 80.0, reps = 8, isPr = false),
-                sessionExercise("Lateral Raise", weight = 12.0, reps = 15, isPr = true),
-                sessionExercise("Barbell Row", weight = 90.0, reps = 10, isPr = false),
-                sessionExercise("Bicep Curl", weight = 15.0, reps = 10, isPr = false)
+                sessionExercise("Bench Press", weight = 80.0, reps = 8, setCount = 4, isPr = false),
+                sessionExercise("Barbell Row", weight = 70.0, reps = 10, setCount = 4, isPr = true),
+                sessionExercise("Overhead Press", weight = 50.0, reps = 8, setCount = 3, isPr = false),
+                sessionExercise("Lat Pulldown", weight = 60.0, reps = 10, setCount = 3, isPr = false),
+                sessionExercise("Lateral Raise", weight = 12.0, reps = 15, setCount = 3, isPr = false)
+            )
+        )
+
+        val mapped = session.toShareWorkoutData(WeightUnit.KG)
+
+        assertEquals(5, mapped.completedExercises)
+        assertEquals(17, mapped.completedSets)
+        assertEquals(1, mapped.personalRecordCount)
+        assertEquals(5, mapped.topHighlights.size)
+        assertEquals("Bench Press", mapped.topHighlights[0].exerciseName)
+        assertEquals(4, mapped.topHighlights[0].completedSets)
+        assertFalse(mapped.topHighlights[0].isPr)
+        assertEquals("Barbell Row", mapped.topHighlights[1].exerciseName)
+        assertEquals(4, mapped.topHighlights[1].completedSets)
+        assertTrue(mapped.topHighlights[1].isPr)
+        assertEquals("Lateral Raise", mapped.topHighlights[4].exerciseName)
+        assertEquals(3, mapped.topHighlights[4].completedSets)
+    }
+
+    @Test
+    fun `WorkoutSession mapper caps at 6 prioritizing PRs and restores workout order`() {
+        val session = WorkoutSession(
+            id = "s_eight",
+            templateId = null,
+            name = "Full Upper",
+            date = LocalDateTime.of(2026, 4, 15, 18, 30),
+            durationSeconds = 4000L,
+            exercises = listOf(
+                sessionExercise("Ex1 High", weight = 100.0, reps = 10, setCount = 4),
+                sessionExercise("Ex2 Low", weight = 10.0, reps = 10, setCount = 2),
+                sessionExercise("Ex3 Med", weight = 60.0, reps = 10, setCount = 3),
+                sessionExercise("Ex4 High", weight = 90.0, reps = 10, setCount = 4),
+                sessionExercise("Ex5 Low", weight = 15.0, reps = 10, setCount = 2),
+                sessionExercise("Ex6 Med", weight = 70.0, reps = 10, setCount = 3),
+                sessionExercise("Ex7 Med", weight = 80.0, reps = 10, setCount = 3),
+                sessionExercise("Ex8 PR Light", weight = 12.0, reps = 15, setCount = 3, isPr = true)
             )
         )
 
         val mapped = session.toShareWorkoutData(WeightUnit.LBS)
 
-        assertEquals(4, mapped.completedExercises)
-        assertEquals(4, mapped.completedSets)
-        assertEquals(1, mapped.personalRecordCount)
-        assertEquals(3, mapped.topHighlights.size)
-        // PR lift first despite lower weight × reps
-        assertEquals("Lateral Raise", mapped.topHighlights[0].exerciseName)
-        assertTrue(mapped.topHighlights[0].isPr)
-        assertEquals("12 lbs × 15", mapped.topHighlights[0].bestSetDisplay)
-        // Next sorted by score (90*10=900 > 80*8=640)
-        assertEquals("Barbell Row", mapped.topHighlights[1].exerciseName)
-        assertFalse(mapped.topHighlights[1].isPr)
-        assertEquals("Bench Press", mapped.topHighlights[2].exerciseName)
+        assertEquals(8, mapped.completedExercises)
+        assertEquals(6, mapped.topHighlights.size)
+        assertEquals(
+            listOf("Ex1 High", "Ex3 Med", "Ex4 High", "Ex6 Med", "Ex7 Med", "Ex8 PR Light"),
+            mapped.topHighlights.map { it.exerciseName }
+        )
+        assertTrue(mapped.topHighlights.last().isPr)
+        assertEquals("12 lbs × 15", mapped.topHighlights.last().bestSetDisplay)
     }
 
     @Test
@@ -116,6 +149,7 @@ class ShareWorkoutMapperTest {
         assertEquals(1, mapped.completedSets)
         assertEquals(0.0, mapped.totalVolume, 0.01)
         assertEquals(1, mapped.topHighlights.size)
+        assertEquals(1, mapped.topHighlights[0].completedSets)
         assertEquals("12 reps", mapped.topHighlights[0].bestSetDisplay)
     }
 
@@ -123,7 +157,8 @@ class ShareWorkoutMapperTest {
         name: String,
         weight: Double,
         reps: Int,
-        isPr: Boolean
+        setCount: Int = 1,
+        isPr: Boolean = false
     ): SessionExercise {
         return SessionExercise(
             id = "se_$name",
@@ -136,15 +171,15 @@ class ShareWorkoutMapperTest {
                 imagePath = null,
                 bodyParts = listOf(BodyPart.CHEST)
             ),
-            sets = listOf(
+            sets = (1..setCount).map { idx ->
                 WorkoutSet(
-                    id = "set_$name",
+                    id = "set_${name}_$idx",
                     weight = weight,
                     reps = reps,
                     completed = true,
-                    isPr = isPr
+                    isPr = isPr && idx == 1
                 )
-            )
+            }
         )
     }
 }

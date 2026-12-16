@@ -12,7 +12,7 @@ import kotlin.math.roundToLong
  */
 object ShareHighlightExtractor {
 
-    private const val MAX_HIGHLIGHTS = 3
+    const val MAX_HIGHLIGHTS = 6
 
     fun extractTopHighlights(
         exercises: List<SessionExercise>,
@@ -21,40 +21,50 @@ object ShareHighlightExtractor {
     ): List<ShareLiftHighlight> {
         val unitLabel = if (weightUnit == WeightUnit.LBS) "lbs" else "kg"
 
-        return exercises
-            .mapNotNull { sessionExercise ->
-                val completedSets = sessionExercise.sets.filter { it.completed }
-                if (completedSets.isEmpty()) return@mapNotNull null
+        val candidates = exercises.mapIndexedNotNull { originalIndex, sessionExercise ->
+            val completedSets = sessionExercise.sets.filter { it.completed }
+            if (completedSets.isEmpty()) return@mapIndexedNotNull null
 
-                val hasPr = completedSets.any { it.isPr }
-                val bestSet = completedSets.maxWithOrNull(
-                    compareBy<WorkoutSet>(
-                        { it.isPr },
-                        { it.weight * it.reps },
-                        { it.weight },
-                        { it.reps },
-                        { it.timeSeconds ?: 0L }
-                    )
-                ) ?: return@mapNotNull null
-
-                val display = formatBestSet(bestSet, unitLabel)
-                val sortScore = (bestSet.weight * bestSet.reps.coerceAtLeast(1))
-                CandidateHighlight(
-                    highlight = ShareLiftHighlight(
-                        exerciseName = sessionExercise.exercise.name,
-                        bestSetDisplay = display,
-                        isPr = hasPr
-                    ),
-                    score = sortScore
+            val hasPr = completedSets.any { it.isPr }
+            val bestSet = completedSets.maxWithOrNull(
+                compareBy<WorkoutSet>(
+                    { it.isPr },
+                    { it.weight * it.reps },
+                    { it.weight },
+                    { it.reps },
+                    { it.timeSeconds ?: 0L }
                 )
-            }
+            ) ?: return@mapIndexedNotNull null
+
+            val display = formatBestSet(bestSet, unitLabel)
+            val sortScore = (bestSet.weight * itOrMinReps(bestSet.reps))
+            CandidateHighlight(
+                originalIndex = originalIndex,
+                highlight = ShareLiftHighlight(
+                    exerciseName = sessionExercise.exercise.name,
+                    bestSetDisplay = display,
+                    isPr = hasPr,
+                    completedSets = completedSets.size
+                ),
+                score = sortScore
+            )
+        }
+
+        if (candidates.size <= limit) {
+            return candidates.map { it.highlight }
+        }
+
+        return candidates
             .sortedWith(
                 compareByDescending<CandidateHighlight> { it.highlight.isPr }
                     .thenByDescending { it.score }
             )
             .take(limit)
+            .sortedBy { it.originalIndex }
             .map { it.highlight }
     }
+
+    private fun itOrMinReps(reps: Int): Int = reps.coerceAtLeast(1)
 
     private fun formatBestSet(set: WorkoutSet, unitLabel: String): String {
         val weightText = formatRoundedWeight(set.weight)
@@ -84,6 +94,7 @@ object ShareHighlightExtractor {
     }
 
     private data class CandidateHighlight(
+        val originalIndex: Int,
         val highlight: ShareLiftHighlight,
         val score: Double
     )

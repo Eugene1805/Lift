@@ -977,6 +977,7 @@
         <item quantity="other">%1$d NEW PRs</item>
     </plurals>
     <string name="share_card_top_lifts">Top lifts</string>
+    <string name="share_card_more_exercises">+ %1$d more</string>
     <string name="share_card_footer">Logged offline with Lift</string>
 </resources>
 

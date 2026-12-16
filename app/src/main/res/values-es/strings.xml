@@ -1008,5 +1008,19 @@
     <string name="widget_mascot_status_celebrating">¡Modo nuevo PR!</string>
     <string name="widget_mascot_status_motivating">¡Vamos a entrenar!</string>
     <string name="widget_mascot_status_at_risk">¡Racha en peligro!</string>
+
+    <!-- Plate Calculator -->
+    <string name="plate_calculator_title">Calculadora de Discos</string>
+    <string name="cd_plate_calculator">Abrir calculadora de discos</string>
+    <string name="plate_calculator_target_label">Peso objetivo (%1$s)</string>
+    <string name="plate_calculator_bar_label">Peso de la barra</string>
+    <string name="plate_calculator_no_bar">Sin barra</string>
+    <string name="plate_calculator_per_side">Carga %1$s por lado</string>
+    <string name="plate_calculator_bar_only">Solo la barra (%1$s %2$s)</string>
+    <string name="plate_calculator_below_bar">Menor al peso de la barra (%1$s %2$s)</string>
+    <string name="plate_calculator_remainder_hint">Carga más cercana: %1$s %2$s (faltan %3$s por lado)</string>
+    <string name="plate_calculator_apply">Aplicar %1$s %2$s</string>
+    <string name="plate_calculator_increase_cd">Subir %1$s %2$s</string>
+    <string name="plate_calculator_decrease_cd">Bajar %1$s %2$s</string>
 </resources>
 

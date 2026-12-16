@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Note
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -31,6 +32,7 @@ import com.eugene.lift.domain.model.WorkoutSet
 import com.eugene.lift.ui.components.DeleteConfirmationRow
 import com.eugene.lift.ui.components.SwipeableSetRowWrapper
 import com.eugene.lift.ui.components.exerciseillustration.ExerciseThumbnail
+import com.eugene.lift.ui.util.WeightFormatters
 
 @Composable
 fun ActiveExerciseCard(
@@ -43,6 +45,8 @@ fun ActiveExerciseCard(
 ) {
     val setsInDeleteMode = remember { mutableStateListOf<String>() }
     var showNoteField by remember(exercise.id) { mutableStateOf(!exercise.note.isNullOrEmpty()) }
+    var showPlateCalculator by remember(exercise.id) { mutableStateOf(false) }
+    val supportsPlateCalculator = exercise.exercise.measureType == MeasureType.REPS_AND_WEIGHT
 
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -50,6 +54,8 @@ fun ActiveExerciseCard(
                 title = exercise.exercise.name,
                 imagePath = exercise.exercise.imagePath,
                 hasNote = !exercise.note.isNullOrEmpty(),
+                showPlateCalculatorAction = supportsPlateCalculator,
+                onPlateCalculatorClick = { showPlateCalculator = true },
                 onExerciseClick = callbacks.onExerciseClick,
                 onAddEditNote = { showNoteField = true },
                 onDelete = callbacks.onDeleteExercise,
@@ -108,6 +114,32 @@ fun ActiveExerciseCard(
             )
         }
     }
+
+    if (showPlateCalculator && supportsPlateCalculator) {
+        val targetSetIndex = remember(exercise.sets) {
+            exercise.sets.indexOfFirst { !it.completed }.takeIf { it >= 0 }
+                ?: exercise.sets.lastIndex.takeIf { it >= 0 }
+        }
+        val seedWeight = remember(exercise.sets, targetSetIndex) {
+            targetSetIndex?.let { exercise.sets[it].weight }?.takeIf { it > 0.0 }
+                ?: exercise.sets.maxOfOrNull { it.weight }?.takeIf { it > 0.0 }
+                ?: 0.0
+        }
+
+        PlateCalculatorSheet(
+            initialWeight = seedWeight,
+            weightUnit = userSettings.weightUnit,
+            onDismiss = { showPlateCalculator = false },
+            onApplyWeight = targetSetIndex?.let { idx ->
+                { appliedWeight ->
+                    callbacks.onWeightChange(
+                        idx,
+                        WeightFormatters.formatWeight(appliedWeight, userSettings.weightUnit)
+                    )
+                }
+            }
+        )
+    }
 }
 
 @Composable
@@ -115,6 +147,8 @@ private fun ExerciseHeader(
     title: String,
     imagePath: String?,
     hasNote: Boolean,
+    showPlateCalculatorAction: Boolean,
+    onPlateCalculatorClick: () -> Unit,
     onExerciseClick: () -> Unit,
     onAddEditNote: () -> Unit,
     onDelete: () -> Unit,
@@ -153,67 +187,92 @@ private fun ExerciseHeader(
             )
         }
 
-        Box {
-            IconButton(onClick = { menuExpanded = true }) {
-                Icon(
-                    imageVector = Icons.Default.MoreVert,
-                    contentDescription = stringResource(R.string.cd_more_options),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (showPlateCalculatorAction) {
+                IconButton(onClick = onPlateCalculatorClick) {
+                    Icon(
+                        imageVector = Icons.Default.Calculate,
+                        contentDescription = stringResource(R.string.cd_plate_calculator),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
 
-            DropdownMenu(
-                expanded = menuExpanded,
-                onDismissRequest = { menuExpanded = false }
-            ) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            if (hasNote) stringResource(R.string.active_workout_edit_note)
-                            else stringResource(R.string.active_workout_add_note)
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(Icons.AutoMirrored.Filled.Note, contentDescription = null)
-                    },
-                    onClick = {
-                        menuExpanded = false
-                        onAddEditNote()
-                    }
-                )
+            Box {
+                IconButton(onClick = { menuExpanded = true }) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(R.string.cd_more_options),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
 
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.active_workout_replace_exercise)) },
-                    leadingIcon = {
-                        Icon(Icons.Default.SwapHoriz, contentDescription = null)
-                    },
-                    onClick = {
-                        menuExpanded = false
-                        onReplace()
-                    }
-                )
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false }
+                ) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                if (hasNote) stringResource(R.string.active_workout_edit_note)
+                                else stringResource(R.string.active_workout_add_note)
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(Icons.AutoMirrored.Filled.Note, contentDescription = null)
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onAddEditNote()
+                        }
+                    )
 
-                HorizontalDivider()
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.active_workout_replace_exercise)) },
+                        leadingIcon = {
+                            Icon(Icons.Default.SwapHoriz, contentDescription = null)
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onReplace()
+                        }
+                    )
 
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = stringResource(R.string.active_workout_delete_exercise),
-                            color = MaterialTheme.colorScheme.error
+                    if (showPlateCalculatorAction) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.plate_calculator_title)) },
+                            leadingIcon = {
+                                Icon(Icons.Default.Calculate, contentDescription = null)
+                            },
+                            onClick = {
+                                menuExpanded = false
+                                onPlateCalculatorClick()
+                            }
                         )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Default.Delete,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
-                        )
-                    },
-                    onClick = {
-                        menuExpanded = false
-                        onDelete()
                     }
-                )
+
+                    HorizontalDivider()
+
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                text = stringResource(R.string.active_workout_delete_exercise),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.error
+                            )
+                        },
+                        onClick = {
+                            menuExpanded = false
+                            onDelete()
+                        }
+                    )
+                }
             }
         }
     }

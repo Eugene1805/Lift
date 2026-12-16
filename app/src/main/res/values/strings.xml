@@ -1012,5 +1012,19 @@
     <string name="widget_mascot_status_celebrating">New PR mode!</string>
     <string name="widget_mascot_status_motivating">Let\'s train today!</string>
     <string name="widget_mascot_status_at_risk">Streak at risk!</string>
+
+    <!-- Plate Calculator -->
+    <string name="plate_calculator_title">Plate Calculator</string>
+    <string name="cd_plate_calculator">Open plate calculator</string>
+    <string name="plate_calculator_target_label">Target weight (%1$s)</string>
+    <string name="plate_calculator_bar_label">Bar weight</string>
+    <string name="plate_calculator_no_bar">No bar</string>
+    <string name="plate_calculator_per_side">Load %1$s per side</string>
+    <string name="plate_calculator_bar_only">Just the bar (%1$s %2$s)</string>
+    <string name="plate_calculator_below_bar">Below bar weight (%1$s %2$s)</string>
+    <string name="plate_calculator_remainder_hint">Closest match: %1$s %2$s (%3$s short per side)</string>
+    <string name="plate_calculator_apply">Apply %1$s %2$s</string>
+    <string name="plate_calculator_increase_cd">Increase by %1$s %2$s</string>
+    <string name="plate_calculator_decrease_cd">Decrease by %1$s %2$s</string>
 </resources>
 

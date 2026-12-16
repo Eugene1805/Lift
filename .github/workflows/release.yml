@@ -32,6 +32,10 @@ jobs:
     name: Build, Verify 16 KB & Upload AAB
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      id-token: write
+
     env:
       PLAY_TRACK: ${{ github.event.inputs.track || 'internal' }}
       PLAY_STATUS: ${{ github.event.inputs.status || 'draft' }}
@@ -110,23 +114,33 @@ jobs:
           name: lift-release-aab
           path: app/build/outputs/bundle/release/app-release.aab
 
-      - name: Check Google Play service account secret
+      - name: Check Google Play Workload Identity configuration
         id: play_auth
         env:
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          WIF_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          WIF_SA: ${{ secrets.GCP_SERVICE_ACCOUNT }}
         run: |
-          if [ -n "$PLAY_JSON" ]; then
+          if [ -n "$WIF_PROVIDER" ] && [ -n "$WIF_SA" ]; then
             echo "configured=true" >> "$GITHUB_OUTPUT"
           else
             echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::PLAY_SERVICE_ACCOUNT_JSON is not set; skipping Google Play upload."
+            echo "::notice::GCP_WORKLOAD_IDENTITY_PROVIDER or GCP_SERVICE_ACCOUNT is not set; skipping Google Play upload."
           fi
+
+      - id: auth
+        if: steps.play_auth.outputs.configured == 'true'
+        name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          create_credentials_file: true
 
       - name: Upload AAB to Google Play Console
         if: steps.play_auth.outputs.configured == 'true'
         uses: r0adkll/upload-google-play@v1
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
           packageName: com.eugene.lift
           releaseFiles: app/build/outputs/bundle/release/app-release.aab
           track: ${{ env.PLAY_TRACK }}

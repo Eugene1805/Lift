@@ -31,6 +31,7 @@ import com.eugene.lift.domain.model.UserSettings
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutSession
 import com.eugene.lift.ui.components.HistoryEmptyState
+import com.eugene.lift.ui.feature.profile.AchievementsSection
 import com.eugene.lift.ui.feature.profile.DashboardSection
 import com.eugene.lift.ui.feature.profile.ExerciseProgressionSection
 import com.eugene.lift.ui.feature.profile.HistogramSection
@@ -38,6 +39,7 @@ import com.eugene.lift.ui.feature.profile.ProfileHeader
 import com.eugene.lift.ui.feature.profile.ProfileSkeletonLoader
 import com.eugene.lift.ui.feature.profile.ProfileUiState
 import com.eugene.lift.ui.feature.profile.ProfileViewModel
+import com.eugene.lift.ui.feature.profile.StreakMascotCard
 import com.eugene.lift.ui.feature.profile.TimeRange
 import com.eugene.lift.ui.util.WeightFormatters
 import java.time.LocalDate
@@ -55,6 +57,8 @@ data class HistoryProfileActions(
 internal enum class HistoryPrefixSlot(val key: String) {
     PROFILE_SKELETON("profile_skeleton"),
     PROFILE_HEADER("profile_header"),
+    PROFILE_STREAK_MASCOT("profile_streak_mascot"),
+    PROFILE_ACHIEVEMENTS("profile_achievements"),
     PROFILE_HISTOGRAM("profile_histogram"),
     PROFILE_DASHBOARD("profile_dashboard"),
     PROFILE_PROGRESSIONS("profile_progressions"),
@@ -67,6 +71,8 @@ internal fun buildHistoryPrefixSlots(isProfileLoading: Boolean): List<HistoryPre
     } else {
         listOf(
             HistoryPrefixSlot.PROFILE_HEADER,
+            HistoryPrefixSlot.PROFILE_STREAK_MASCOT,
+            HistoryPrefixSlot.PROFILE_ACHIEVEMENTS,
             HistoryPrefixSlot.PROFILE_HISTOGRAM,
             HistoryPrefixSlot.PROFILE_DASHBOARD,
             HistoryPrefixSlot.PROFILE_PROGRESSIONS,
@@ -344,11 +350,25 @@ private fun HistoryPrefixSlotItem(
         HistoryPrefixSlot.PROFILE_HEADER -> {
             ProfileHeader(
                 profile = profileUiState.profile,
-                currentStreak = profileUiState.currentStreak,
-                longestStreak = profileUiState.longestStreak,
                 onEditClick = profileActions.onEditProfileClick,
                 modifier = cardModifier,
                 totalWorkouts = profileUiState.totalWorkouts
+            )
+        }
+        HistoryPrefixSlot.PROFILE_STREAK_MASCOT -> {
+            StreakMascotCard(
+                mascotMood = profileUiState.mascotMood,
+                currentStreak = profileUiState.currentStreak,
+                longestStreak = profileUiState.longestStreak,
+                activeDaysThisWeek = profileUiState.activeDaysThisWeek,
+                weeklyWorkoutsCount = profileUiState.weeklyWorkoutsCount,
+                modifier = cardModifier
+            )
+        }
+        HistoryPrefixSlot.PROFILE_ACHIEVEMENTS -> {
+            AchievementsSection(
+                achievements = profileUiState.achievements,
+                modifier = cardModifier
             )
         }
         HistoryPrefixSlot.PROFILE_HISTOGRAM -> {

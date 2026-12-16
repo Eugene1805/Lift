@@ -924,5 +924,41 @@
     <string name="cd_mascot_celebrating">Lift mascot celebrating a personal record</string>
     <string name="cd_mascot_motivating">Lift mascot cheering you on</string>
     <string name="cd_mascot_at_risk">Lift mascot reminding you to keep your streak alive</string>
+
+    <!-- Gamification & Achievements -->
+    <string name="mascot_mood_happy_prompt">Weekly goal in motion. Keep stacking wins!</string>
+    <string name="mascot_mood_celebrating_prompt">New record smashed! That hard work paid off.</string>
+    <string name="mascot_mood_motivating_prompt">Ready when you are. Let’s get your first session in this week!</string>
+    <string name="mascot_mood_at_risk_prompt">Your weekly streak is on the clock. One session locks it in!</string>
+    <plurals name="gamification_week_sessions_count">
+        <item quantity="one">%1$d workout this week</item>
+        <item quantity="other">%1$d workouts this week</item>
+    </plurals>
+    <string name="achievements_title">Achievements</string>
+    <string name="achievements_counter">%1$d / %2$d</string>
+    <string name="achievements_view_all">View all</string>
+    <string name="achievements_unlocked_label">Unlocked</string>
+    <string name="achievement_first_workout_title">First Step</string>
+    <string name="achievement_first_workout_desc">Complete your first workout session</string>
+    <string name="achievement_first_pr_title">First PR!</string>
+    <string name="achievement_first_pr_desc">Set your first personal record</string>
+    <string name="achievement_10_workouts_title">Locked In</string>
+    <string name="achievement_10_workouts_desc">Complete 10 workout sessions</string>
+    <string name="achievement_50_workouts_title">Dedicated</string>
+    <string name="achievement_50_workouts_desc">Complete 50 workout sessions</string>
+    <string name="achievement_100_workouts_title">Century Club</string>
+    <string name="achievement_100_workouts_desc">Complete 100 workout sessions</string>
+    <string name="achievement_iron_warrior_title">Iron Warrior</string>
+    <string name="achievement_iron_warrior_desc">Lift 1,000 kg total volume in a single session</string>
+    <string name="achievement_volume_10k_title">Heavy Lifter</string>
+    <string name="achievement_volume_10k_desc">Reach 10,000 kg cumulative lifetime volume</string>
+    <string name="achievement_volume_100k_title">Titan</string>
+    <string name="achievement_volume_100k_desc">Reach 100,000 kg cumulative lifetime volume</string>
+    <string name="achievement_perfect_week_title">Perfect Week</string>
+    <string name="achievement_perfect_week_desc">Train all 7 days within a calendar week</string>
+    <string name="achievement_streak_4_title">Unstoppable</string>
+    <string name="achievement_streak_4_desc">Hold a 4-week consistency streak</string>
+    <string name="achievement_streak_12_title">Iron Habit</string>
+    <string name="achievement_streak_12_desc">Hold a 12-week consistency streak</string>
 </resources>
 

@@ -920,5 +920,41 @@
     <string name="cd_mascot_celebrating">Mascota de Lift celebrando un récord personal</string>
     <string name="cd_mascot_motivating">Mascota de Lift animándote a entrenar</string>
     <string name="cd_mascot_at_risk">Mascota de Lift recordándote mantener tu racha</string>
+
+    <!-- Gamification & Achievements -->
+    <string name="mascot_mood_happy_prompt">Semana en marcha. ¡Sigue sumando progreso!</string>
+    <string name="mascot_mood_celebrating_prompt">¡Nuevo récord superado! El esfuerzo dio frutos.</string>
+    <string name="mascot_mood_motivating_prompt">Listo cuando tú lo estés. ¡Vamos por tu primer entreno semanal!</string>
+    <string name="mascot_mood_at_risk_prompt">Tu racha semanal corre peligro. ¡Un entreno hoy la asegura!</string>
+    <plurals name="gamification_week_sessions_count">
+        <item quantity="one">%1$d entreno esta semana</item>
+        <item quantity="other">%1$d entrenos esta semana</item>
+    </plurals>
+    <string name="achievements_title">Logros</string>
+    <string name="achievements_counter">%1$d / %2$d</string>
+    <string name="achievements_view_all">Ver todos</string>
+    <string name="achievements_unlocked_label">Desbloqueado</string>
+    <string name="achievement_first_workout_title">Primer Paso</string>
+    <string name="achievement_first_workout_desc">Completa tu primera sesión de entrenamiento</string>
+    <string name="achievement_first_pr_title">¡Primer PR!</string>
+    <string name="achievement_first_pr_desc">Consigue tu primer récord personal</string>
+    <string name="achievement_10_workouts_title">En Ritmo</string>
+    <string name="achievement_10_workouts_desc">Completa 10 sesiones de entrenamiento</string>
+    <string name="achievement_50_workouts_title">Dedicación</string>
+    <string name="achievement_50_workouts_desc">Completa 50 sesiones de entrenamiento</string>
+    <string name="achievement_100_workouts_title">Club de los 100</string>
+    <string name="achievement_100_workouts_desc">Completa 100 sesiones de entrenamiento</string>
+    <string name="achievement_iron_warrior_title">Guerrero de Hierro</string>
+    <string name="achievement_iron_warrior_desc">Mueve 1,000 kg de volumen total en una sesión</string>
+    <string name="achievement_volume_10k_title">Levantador Pesado</string>
+    <string name="achievement_volume_10k_desc">Alcanza 10,000 kg de volumen acumulado</string>
+    <string name="achievement_volume_100k_title">Titán</string>
+    <string name="achievement_volume_100k_desc">Alcanza 100,000 kg de volumen acumulado</string>
+    <string name="achievement_perfect_week_title">Semana Perfecta</string>
+    <string name="achievement_perfect_week_desc">Entrena los 7 días de una misma semana</string>
+    <string name="achievement_streak_4_title">Imparable</string>
+    <string name="achievement_streak_4_desc">Mantén una racha de 4 semanas seguidas</string>
+    <string name="achievement_streak_12_title">Hábito de Hierro</string>
+    <string name="achievement_streak_12_desc">Mantén una racha de 12 semanas seguidas</string>
 </resources>
 

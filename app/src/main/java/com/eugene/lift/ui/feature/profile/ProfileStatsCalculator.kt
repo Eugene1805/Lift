@@ -140,7 +140,7 @@ class ProfileStatsCalculator @Inject constructor() {
         TimeRange.ALL_TIME -> null
     }
 
-    private fun weekStartOf(date: LocalDate): LocalDate =
+    fun weekStartOf(date: LocalDate): LocalDate =
         date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
 
     private fun buildContinuousWeeks(startWeek: LocalDate, endWeek: LocalDate): List<LocalDate> {

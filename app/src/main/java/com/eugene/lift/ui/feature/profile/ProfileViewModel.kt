@@ -2,8 +2,10 @@ package com.eugene.lift.ui.feature.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.eugene.lift.domain.model.AchievementProgress
 import com.eugene.lift.domain.model.Exercise
 import com.eugene.lift.domain.model.ExerciseProgression
+import com.eugene.lift.domain.model.MascotMood
 import com.eugene.lift.domain.model.UserProfile
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutSession
@@ -11,7 +13,9 @@ import com.eugene.lift.domain.repository.SettingsRepository
 import com.eugene.lift.domain.repository.WorkoutRepository
 import com.eugene.lift.domain.usecase.exercise.GetExerciseProgressionUseCase
 import com.eugene.lift.domain.usecase.exercise.GetExercisesUseCase
+import com.eugene.lift.domain.usecase.profile.AchievementEvaluator
 import com.eugene.lift.domain.usecase.profile.GetCurrentProfileUseCase
+import com.eugene.lift.domain.usecase.profile.MascotMoodResolver
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -20,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import java.time.DayOfWeek
 import java.time.LocalDate
 import javax.inject.Inject
 
@@ -60,6 +65,10 @@ data class ProfileUiState(
     val currentStreak: Int = 0,
     val longestStreak: Int = 0,
     val totalWorkouts: Int = 0,
+    val mascotMood: MascotMood = MascotMood.MOTIVATING,
+    val activeDaysThisWeek: Set<DayOfWeek> = emptySet(),
+    val weeklyWorkoutsCount: Int = 0,
+    val achievements: List<AchievementProgress> = emptyList(),
     // Exercise progression
     val progressions: List<ExerciseProgression> = emptyList(),
     val allExercises: List<Exercise> = emptyList(),
@@ -75,7 +84,9 @@ class ProfileViewModel @Inject constructor(
     private val getExercisesUseCase: GetExercisesUseCase,
     private val getExerciseProgressionUseCase: GetExerciseProgressionUseCase,
     private val settingsRepository: SettingsRepository,
-    private val statsCalculator: ProfileStatsCalculator
+    private val statsCalculator: ProfileStatsCalculator,
+    private val mascotMoodResolver: MascotMoodResolver,
+    private val achievementEvaluator: AchievementEvaluator
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -100,6 +111,7 @@ class ProfileViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(
                     weightUnit = settings.weightUnit
                 )
+                calculateStats()
             }
         }
     }
@@ -226,12 +238,29 @@ class ProfileViewModel @Inject constructor(
         val range = _uiState.value.selectedTimeRange
         val now = LocalDate.now()
         val workoutDays = allSessions.map { it.date.toLocalDate() }.toSet()
+        val weekStart = statsCalculator.weekStartOf(now)
+        val weekEnd = weekStart.plusDays(6)
+        val sessionsThisWeek = allSessions.filter { session ->
+            val date = session.date.toLocalDate()
+            !date.isBefore(weekStart) && !date.isAfter(weekEnd)
+        }
+        val currentStreak = statsCalculator.calculateCurrentWeekStreak(workoutDays, now)
+        val longestStreak = statsCalculator.calculateLongestWeekStreak(workoutDays)
+        val activeDays = sessionsThisWeek.map { it.date.toLocalDate().dayOfWeek }.toSet()
 
         _uiState.value = _uiState.value.copy(
             stats = statsCalculator.calculateStats(allSessions, range, now),
-            currentStreak = statsCalculator.calculateCurrentWeekStreak(workoutDays, now),
-            longestStreak = statsCalculator.calculateLongestWeekStreak(workoutDays),
-            totalWorkouts = allSessions.size
+            currentStreak = currentStreak,
+            longestStreak = longestStreak,
+            totalWorkouts = allSessions.size,
+            mascotMood = mascotMoodResolver.resolve(
+                currentStreak = currentStreak,
+                workedOutThisWeek = sessionsThisWeek.isNotEmpty(),
+                today = now
+            ),
+            activeDaysThisWeek = activeDays,
+            weeklyWorkoutsCount = sessionsThisWeek.size,
+            achievements = achievementEvaluator.evaluate(allSessions, _uiState.value.weightUnit)
         )
     }
 }

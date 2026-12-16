@@ -9,7 +9,7 @@ import java.time.LocalDateTime
 class HistoryScrollTargetTest {
 
     @Test
-    fun `buildHistoryPrefixSlots returns 2 slots while loading and 5 slots when loaded`() {
+    fun `buildHistoryPrefixSlots returns 2 slots while loading and 7 slots when loaded`() {
         val loadingSlots = buildHistoryPrefixSlots(isProfileLoading = true)
         val loadedSlots = buildHistoryPrefixSlots(isProfileLoading = false)
 
@@ -19,10 +19,12 @@ class HistoryScrollTargetTest {
             loadingSlots
         )
 
-        assertEquals(5, loadedSlots.size)
+        assertEquals(7, loadedSlots.size)
         assertEquals(
             listOf(
                 HistoryPrefixSlot.PROFILE_HEADER,
+                HistoryPrefixSlot.PROFILE_STREAK_MASCOT,
+                HistoryPrefixSlot.PROFILE_ACHIEVEMENTS,
                 HistoryPrefixSlot.PROFILE_HISTOGRAM,
                 HistoryPrefixSlot.PROFILE_DASHBOARD,
                 HistoryPrefixSlot.PROFILE_PROGRESSIONS,
@@ -40,8 +42,8 @@ class HistoryScrollTargetTest {
             HistoryUiItem.SessionItem(sessionOn(LocalDate.of(2026, 4, 12)))
         )
 
-        assertEquals(-1, computeHistoryScrollTargetIndex(null, items, prefixCount = 5))
-        assertEquals(-1, computeHistoryScrollTargetIndex(targetDate, items, prefixCount = 5))
+        assertEquals(-1, computeHistoryScrollTargetIndex(null, items, prefixCount = 7))
+        assertEquals(-1, computeHistoryScrollTargetIndex(targetDate, items, prefixCount = 7))
     }
 
     @Test
@@ -55,7 +57,7 @@ class HistoryScrollTargetTest {
         )
 
         assertEquals(2 + 3, computeHistoryScrollTargetIndex(targetDate, items, prefixCount = 2))
-        assertEquals(5 + 3, computeHistoryScrollTargetIndex(targetDate, items, prefixCount = 5))
+        assertEquals(7 + 3, computeHistoryScrollTargetIndex(targetDate, items, prefixCount = 7))
     }
 
     private fun sessionOn(date: LocalDate): WorkoutSession = WorkoutSession(

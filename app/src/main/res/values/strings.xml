@@ -1039,5 +1039,20 @@
     <string name="set_validation_extreme_reps">%1$d reps looks unusually high for %2$s. Log it anyway?</string>
     <string name="set_validation_confirm">Log anyway</string>
     <string name="set_validation_edit">Edit set</string>
+
+    <!-- Smart Insights & Body Part Heatmap -->
+    <string name="insights_section_title">Smart Insights</string>
+    <string name="insight_volume_up">You\'re lifting %1$d%% more volume than the previous 30 days.</string>
+    <string name="insight_volume_down">Training volume is down %1$d%% vs. the previous 30 days.</string>
+    <string name="insight_recovery_rest">Rest 1 more day — you\'ve trained %1$d consecutive days.</string>
+    <string name="insight_exercise_faster">Your %1$s (+%2$d%%) is progressing faster than %3$s (%4$s).</string>
+    <string name="insight_deload_suggested">Deload suggested: %1$d high-frequency weeks (+%2$d%% volume). Consider a lighter week.</string>
+    <string name="muscle_heatmap_title">Muscle Frequency</string>
+    <string name="muscle_heatmap_window_7d">7d</string>
+    <string name="muscle_heatmap_window_30d">30d</string>
+    <string name="muscle_heatmap_empty">Complete a few sets to see your trained muscles.</string>
+    <string name="muscle_heatmap_sets_sessions">%1$d sets · %2$d sessions</string>
+    <string name="muscle_heatmap_legend_low">Low</string>
+    <string name="muscle_heatmap_legend_high">High</string>
 </resources>
 

@@ -6,6 +6,7 @@ import com.eugene.lift.domain.model.AchievementProgress
 import com.eugene.lift.domain.model.Exercise
 import com.eugene.lift.domain.model.ExerciseProgression
 import com.eugene.lift.domain.model.MascotMood
+import com.eugene.lift.domain.model.TrainingInsight
 import com.eugene.lift.domain.model.UserProfile
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutSession
@@ -14,8 +15,12 @@ import com.eugene.lift.domain.repository.WorkoutRepository
 import com.eugene.lift.domain.usecase.exercise.GetExerciseProgressionUseCase
 import com.eugene.lift.domain.usecase.exercise.GetExercisesUseCase
 import com.eugene.lift.domain.usecase.profile.AchievementEvaluator
+import com.eugene.lift.domain.usecase.profile.BodyPartFrequency
+import com.eugene.lift.domain.usecase.profile.BodyPartFrequencyCalculator
 import com.eugene.lift.domain.usecase.profile.GetCurrentProfileUseCase
+import com.eugene.lift.domain.usecase.profile.HeatmapWindow
 import com.eugene.lift.domain.usecase.profile.MascotMoodResolver
+import com.eugene.lift.domain.usecase.profile.TrainingInsightsAnalyzer
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -69,6 +74,9 @@ data class ProfileUiState(
     val activeDaysThisWeek: Set<DayOfWeek> = emptySet(),
     val weeklyWorkoutsCount: Int = 0,
     val achievements: List<AchievementProgress> = emptyList(),
+    val insights: List<TrainingInsight> = emptyList(),
+    val heatmapWindow: HeatmapWindow = HeatmapWindow.THIRTY_DAYS,
+    val bodyPartFrequencies: List<BodyPartFrequency> = emptyList(),
     // Exercise progression
     val progressions: List<ExerciseProgression> = emptyList(),
     val allExercises: List<Exercise> = emptyList(),
@@ -86,7 +94,9 @@ class ProfileViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val statsCalculator: ProfileStatsCalculator,
     private val mascotMoodResolver: MascotMoodResolver,
-    private val achievementEvaluator: AchievementEvaluator
+    private val achievementEvaluator: AchievementEvaluator,
+    private val insightsAnalyzer: TrainingInsightsAnalyzer,
+    private val bodyPartFrequencyCalculator: BodyPartFrequencyCalculator
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -204,6 +214,13 @@ class ProfileViewModel @Inject constructor(
         calculateStats()
     }
 
+    fun setHeatmapWindow(window: HeatmapWindow) {
+        _uiState.value = _uiState.value.copy(
+            heatmapWindow = window,
+            bodyPartFrequencies = bodyPartFrequencyCalculator.calculate(allSessions, window, LocalDate.now())
+        )
+    }
+
     fun showExercisePicker() {
         _uiState.value = _uiState.value.copy(showExercisePickerDialog = true)
     }
@@ -248,7 +265,15 @@ class ProfileViewModel @Inject constructor(
         val longestStreak = statsCalculator.calculateLongestWeekStreak(workoutDays)
         val activeDays = sessionsThisWeek.map { it.date.toLocalDate().dayOfWeek }.toSet()
 
-        _uiState.value = _uiState.value.copy(
+        val currentState = _uiState.value
+        val insights = insightsAnalyzer.analyze(allSessions, now)
+        val bodyPartFrequencies = bodyPartFrequencyCalculator.calculate(
+            sessions = allSessions,
+            window = currentState.heatmapWindow,
+            today = now
+        )
+
+        _uiState.value = currentState.copy(
             stats = statsCalculator.calculateStats(allSessions, range, now),
             currentStreak = currentStreak,
             longestStreak = longestStreak,
@@ -260,7 +285,9 @@ class ProfileViewModel @Inject constructor(
             ),
             activeDaysThisWeek = activeDays,
             weeklyWorkoutsCount = sessionsThisWeek.size,
-            achievements = achievementEvaluator.evaluate(allSessions, _uiState.value.weightUnit)
+            achievements = achievementEvaluator.evaluate(allSessions, currentState.weightUnit),
+            insights = insights,
+            bodyPartFrequencies = bodyPartFrequencies
         )
     }
 }

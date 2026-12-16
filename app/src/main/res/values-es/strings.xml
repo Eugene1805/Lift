@@ -1035,5 +1035,20 @@
     <string name="set_validation_extreme_reps">%1$d repeticiones parece inusualmente alto para %2$s. ¿Registrarlo de todas formas?</string>
     <string name="set_validation_confirm">Registrar igual</string>
     <string name="set_validation_edit">Editar serie</string>
+
+    <!-- Smart Insights & Body Part Heatmap -->
+    <string name="insights_section_title">Análisis inteligente</string>
+    <string name="insight_volume_up">Estás levantando %1$d%% más volumen que los 30 días anteriores.</string>
+    <string name="insight_volume_down">Tu volumen bajó %1$d%% frente a los 30 días anteriores.</string>
+    <string name="insight_recovery_rest">Descansa 1 día más — llevas %1$d días seguidos entrenando.</string>
+    <string name="insight_exercise_faster">Tu %1$s (+%2$d%%) progresa más rápido que %3$s (%4$s).</string>
+    <string name="insight_deload_suggested">Semana de descarga sugerida: %1$d semanas intensas (+%2$d%% volumen). Considera bajar la carga.</string>
+    <string name="muscle_heatmap_title">Frecuencia muscular</string>
+    <string name="muscle_heatmap_window_7d">7d</string>
+    <string name="muscle_heatmap_window_30d">30d</string>
+    <string name="muscle_heatmap_empty">Completa algunas series para ver tu frecuencia muscular.</string>
+    <string name="muscle_heatmap_sets_sessions">%1$d series · %2$d sesiones</string>
+    <string name="muscle_heatmap_legend_low">Baja</string>
+    <string name="muscle_heatmap_legend_high">Alta</string>
 </resources>
 

@@ -30,8 +30,10 @@ import com.eugene.lift.R
 import com.eugene.lift.domain.model.UserSettings
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutSession
+import com.eugene.lift.domain.usecase.profile.HeatmapWindow
 import com.eugene.lift.ui.components.HistoryEmptyState
 import com.eugene.lift.ui.feature.profile.AchievementsSection
+import com.eugene.lift.ui.feature.profile.BodyPartFrequencySection
 import com.eugene.lift.ui.feature.profile.DashboardSection
 import com.eugene.lift.ui.feature.profile.ExerciseProgressionSection
 import com.eugene.lift.ui.feature.profile.HistogramSection
@@ -39,6 +41,7 @@ import com.eugene.lift.ui.feature.profile.ProfileHeader
 import com.eugene.lift.ui.feature.profile.ProfileSkeletonLoader
 import com.eugene.lift.ui.feature.profile.ProfileUiState
 import com.eugene.lift.ui.feature.profile.ProfileViewModel
+import com.eugene.lift.ui.feature.profile.SmartInsightsSection
 import com.eugene.lift.ui.feature.profile.StreakMascotCard
 import com.eugene.lift.ui.feature.profile.TimeRange
 import com.eugene.lift.ui.util.WeightFormatters
@@ -48,6 +51,7 @@ import java.time.format.DateTimeFormatter
 data class HistoryProfileActions(
     val onEditProfileClick: () -> Unit = {},
     val onTimeRangeChange: (TimeRange) -> Unit = {},
+    val onHeatmapWindowChange: (HeatmapWindow) -> Unit = {},
     val onShowExercisePicker: () -> Unit = {},
     val onHideExercisePicker: () -> Unit = {},
     val onToggleTrackedExercise: (String) -> Unit = {},
@@ -59,6 +63,8 @@ internal enum class HistoryPrefixSlot(val key: String) {
     PROFILE_HEADER("profile_header"),
     PROFILE_STREAK_MASCOT("profile_streak_mascot"),
     PROFILE_ACHIEVEMENTS("profile_achievements"),
+    PROFILE_INSIGHTS("profile_insights"),
+    PROFILE_MUSCLE_HEATMAP("profile_muscle_heatmap"),
     PROFILE_HISTOGRAM("profile_histogram"),
     PROFILE_DASHBOARD("profile_dashboard"),
     PROFILE_PROGRESSIONS("profile_progressions"),
@@ -73,6 +79,8 @@ internal fun buildHistoryPrefixSlots(isProfileLoading: Boolean): List<HistoryPre
             HistoryPrefixSlot.PROFILE_HEADER,
             HistoryPrefixSlot.PROFILE_STREAK_MASCOT,
             HistoryPrefixSlot.PROFILE_ACHIEVEMENTS,
+            HistoryPrefixSlot.PROFILE_INSIGHTS,
+            HistoryPrefixSlot.PROFILE_MUSCLE_HEATMAP,
             HistoryPrefixSlot.PROFILE_HISTOGRAM,
             HistoryPrefixSlot.PROFILE_DASHBOARD,
             HistoryPrefixSlot.PROFILE_PROGRESSIONS,
@@ -112,6 +120,7 @@ fun HistoryRoute(
         HistoryProfileActions(
             onEditProfileClick = onEditProfileClick,
             onTimeRangeChange = profileViewModel::setTimeRange,
+            onHeatmapWindowChange = profileViewModel::setHeatmapWindow,
             onShowExercisePicker = profileViewModel::showExercisePicker,
             onHideExercisePicker = profileViewModel::hideExercisePicker,
             onToggleTrackedExercise = profileViewModel::toggleTrackedExercise,
@@ -368,6 +377,20 @@ private fun HistoryPrefixSlotItem(
         HistoryPrefixSlot.PROFILE_ACHIEVEMENTS -> {
             AchievementsSection(
                 achievements = profileUiState.achievements,
+                modifier = cardModifier
+            )
+        }
+        HistoryPrefixSlot.PROFILE_INSIGHTS -> {
+            SmartInsightsSection(
+                insights = profileUiState.insights,
+                modifier = cardModifier
+            )
+        }
+        HistoryPrefixSlot.PROFILE_MUSCLE_HEATMAP -> {
+            BodyPartFrequencySection(
+                frequencies = profileUiState.bodyPartFrequencies,
+                selectedWindow = profileUiState.heatmapWindow,
+                onWindowChange = profileActions.onHeatmapWindowChange,
                 modifier = cardModifier
             )
         }

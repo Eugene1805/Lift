@@ -1022,5 +1022,10 @@
     <string name="plate_calculator_apply">Aplicar %1$s %2$s</string>
     <string name="plate_calculator_increase_cd">Subir %1$s %2$s</string>
     <string name="plate_calculator_decrease_cd">Bajar %1$s %2$s</string>
+
+    <!-- 1RM Calculator -->
+    <string name="exercise_1rm_title">1RM Estimado</string>
+    <string name="exercise_1rm_based_on">Mejor serie: %1$s %2$s × %3$d %4$s</string>
+    <string name="exercise_1rm_zones_cta">Zonas</string>
 </resources>
 

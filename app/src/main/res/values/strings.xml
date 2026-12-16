@@ -1026,5 +1026,10 @@
     <string name="plate_calculator_apply">Apply %1$s %2$s</string>
     <string name="plate_calculator_increase_cd">Increase by %1$s %2$s</string>
     <string name="plate_calculator_decrease_cd">Decrease by %1$s %2$s</string>
+
+    <!-- 1RM Calculator -->
+    <string name="exercise_1rm_title">Estimated 1RM</string>
+    <string name="exercise_1rm_based_on">Best: %1$s %2$s × %3$d %4$s</string>
+    <string name="exercise_1rm_zones_cta">Zones</string>
 </resources>
 

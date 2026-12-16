@@ -13,6 +13,7 @@ import android.graphics.Typeface
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.content.FileProvider
+import androidx.core.graphics.ColorUtils
 import com.eugene.lift.R
 import com.eugene.lift.domain.model.ShareLiftHighlight
 import com.eugene.lift.ui.util.WeightFormatters
@@ -107,6 +108,7 @@ object WorkoutShareCardRenderer {
         accentArgb: Int
     ): SharePalette {
         val isTransparent = format == ShareCardFormat.TRANSPARENT_STICKER
+        val effectiveAccent = resolveEffectiveAccent(accentArgb, theme)
         return if (theme == ShareCardTheme.DARK) {
             SharePalette(
                 canvasBackground = if (isTransparent) Color.TRANSPARENT else Color.parseColor("#0F1114"),
@@ -115,7 +117,7 @@ object WorkoutShareCardRenderer {
                 border = Color.argb(80, 255, 255, 255),
                 primaryText = Color.parseColor("#F4F6F8"),
                 secondaryText = Color.parseColor("#A3AAB6"),
-                accent = accentArgb,
+                accent = effectiveAccent,
                 medallionBg = Color.parseColor("#F5F6F8")
             )
         } else {
@@ -126,9 +128,29 @@ object WorkoutShareCardRenderer {
                 border = Color.argb(46, 17, 19, 21),
                 primaryText = Color.parseColor("#121417"),
                 secondaryText = Color.parseColor("#5B6370"),
-                accent = accentArgb,
+                accent = effectiveAccent,
                 medallionBg = Color.parseColor("#F5F6F8")
             )
+        }
+    }
+
+    private fun resolveEffectiveAccent(accentArgb: Int, theme: ShareCardTheme): Int {
+        val luminance = ColorUtils.calculateLuminance(accentArgb)
+        val hsl = FloatArray(3)
+        ColorUtils.colorToHSL(accentArgb, hsl)
+        val isMonochrome = hsl[1] < 0.15f
+
+        return when (theme) {
+            ShareCardTheme.DARK -> when {
+                luminance >= 0.42 -> accentArgb
+                isMonochrome -> Color.parseColor("#F5C451")
+                else -> ColorUtils.blendARGB(accentArgb, Color.WHITE, 0.55f)
+            }
+            ShareCardTheme.LIGHT -> when {
+                luminance <= 0.45 -> accentArgb
+                isMonochrome -> Color.parseColor("#121417")
+                else -> ColorUtils.blendARGB(accentArgb, Color.BLACK, 0.40f)
+            }
         }
     }
 
@@ -479,14 +501,14 @@ object WorkoutShareCardRenderer {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         }
         val textWidth = badgePaint.measureText(text)
-        val pillWidth = textWidth + 52f
-        val pillHeight = 50f
+        val pillWidth = textWidth + 56f
+        val pillHeight = 52f
         val left = if (centered) anchorX - pillWidth / 2f else anchorX
         val rect = RectF(left, topY, left + pillWidth, topY + pillHeight)
 
         val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.accent
-            alpha = 38
+            alpha = 48
             style = Paint.Style.FILL
         }
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

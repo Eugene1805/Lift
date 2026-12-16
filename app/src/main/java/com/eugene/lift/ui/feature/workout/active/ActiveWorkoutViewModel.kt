@@ -28,6 +28,7 @@ import com.eugene.lift.domain.usecase.workout.FinishWorkoutUseCase
 import com.eugene.lift.domain.usecase.workout.GetPersonalRecordUseCase
 import com.eugene.lift.domain.usecase.workout.ResolveExerciseHistoryUseCase
 import com.eugene.lift.domain.util.ExercisePerformanceEvaluator
+import com.eugene.lift.domain.util.SetDataValidator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,7 +69,8 @@ class ActiveWorkoutViewModel @Inject constructor(
     private val updateEffortMetricUseCase: UpdateEffortMetricUseCase,
     private val updateAutoTimerUseCase: UpdateAutoTimerUseCase,
     private val activeWorkoutDraftRepository: ActiveWorkoutDraftRepository,
-    private val activeWorkoutReminderScheduler: ActiveWorkoutReminderScheduler
+    private val activeWorkoutReminderScheduler: ActiveWorkoutReminderScheduler,
+    private val setDataValidator: SetDataValidator
 ) : ViewModel() {
 
     private val routeArgs: ActiveWorkoutRoute? = try {
@@ -95,6 +97,8 @@ class ActiveWorkoutViewModel @Inject constructor(
     private val _effortMetric = MutableStateFlow<String?>(null) // seeded from persisted settings in init
     private val _elapsedTimeSeconds = MutableStateFlow(0L)
     private val _reorderState = MutableStateFlow(ReorderUiState())
+    private val _pendingSetValidation = MutableStateFlow<PendingSetValidation?>(null)
+    private val confirmedValidationKeys = mutableSetOf<String>()
 
     // Hot StateFlow used by the combine below — the initial value is only a placeholder;
     // actual persisted prefs are eagerly loaded in init via the cold flow.
@@ -133,7 +137,13 @@ class ActiveWorkoutViewModel @Inject constructor(
             SessionSnapshot(session, history, effort, timer, elapsed)
         }
 
-        combine(sessionSnapshot, userSettings, _isAutoTimerEnabled, _reorderState) { snapshot, settings, autoTimer, reorder ->
+        combine(
+            sessionSnapshot,
+            userSettings,
+            _isAutoTimerEnabled,
+            _reorderState,
+            _pendingSetValidation
+        ) { snapshot, settings, autoTimer, reorder, pendingValidation ->
             val session = snapshot.session
             if (session == null) {
                 ActiveWorkoutUiState(isLoading = true)
@@ -151,7 +161,8 @@ class ActiveWorkoutViewModel @Inject constructor(
                     hasTemplate = session.templateId != null,
                     hasWorkoutBeenModified = hasWorkoutBeenModified(session),
                     sessionNote = session.note,
-                    reorderState = reorder
+                    reorderState = reorder,
+                    pendingSetValidation = pendingValidation
                 )
             }
         }.onEach { _uiState.value = it }.launchIn(viewModelScope)
@@ -190,6 +201,8 @@ class ActiveWorkoutViewModel @Inject constructor(
             is ActiveWorkoutUiEvent.ToggleReorderMode -> toggleReorderMode()
             is ActiveWorkoutUiEvent.RemoveExercise -> removeExercise(event.exerciseIndex)
             is ActiveWorkoutUiEvent.ReplaceExercise -> Unit // Handled by Route via navigation
+            ActiveWorkoutUiEvent.ConfirmSetValidation -> confirmPendingSetValidation()
+            ActiveWorkoutUiEvent.DismissSetValidation -> { _pendingSetValidation.value = null }
         }
     }
 
@@ -394,7 +407,49 @@ class ActiveWorkoutViewModel @Inject constructor(
         }
     }
 
-    private fun toggleSetCompleted(exerciseIndex: Int, setIndex: Int) {
+    private fun confirmPendingSetValidation() {
+        val pending = _pendingSetValidation.value ?: return
+        _pendingSetValidation.value = null
+        val set = _activeSession.value?.exercises
+            ?.getOrNull(pending.exerciseIndex)
+            ?.sets
+            ?.getOrNull(pending.setIndex)
+        if (set != null) {
+            confirmedValidationKeys += "${set.id}:${set.weight}:${set.reps}"
+        }
+        toggleSetCompleted(pending.exerciseIndex, pending.setIndex, bypassValidation = true)
+    }
+
+    private fun toggleSetCompleted(
+        exerciseIndex: Int,
+        setIndex: Int,
+        bypassValidation: Boolean = false
+    ) {
+        val preSession = _activeSession.value ?: return
+        val preExercise = preSession.exercises.getOrNull(exerciseIndex) ?: return
+        val preSet = preExercise.sets.getOrNull(setIndex) ?: return
+        if (!preSet.completed && !bypassValidation) {
+            val validationKey = "${preSet.id}:${preSet.weight}:${preSet.reps}"
+            if (validationKey !in confirmedValidationKeys) {
+                val exId = preExercise.exercise.id
+                val historicalSets = _historyState.value[exId].orEmpty() +
+                    _prefillHistoryState.value[exId].orEmpty()
+                val warning = setDataValidator.validate(
+                    exercise = preExercise.exercise,
+                    set = preSet,
+                    unit = userSettings.value.weightUnit,
+                    historicalSets = historicalSets
+                )
+                if (warning != null) {
+                    _pendingSetValidation.value = PendingSetValidation(
+                        exerciseIndex = exerciseIndex,
+                        setIndex = setIndex,
+                        warning = warning
+                    )
+                    return
+                }
+            }
+        }
         var isNowCompleted = false
         var completedSetSnapshot: WorkoutSet? = null
         updateSetState(exerciseIndex, setIndex) {

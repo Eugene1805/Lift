@@ -1031,5 +1031,13 @@
     <string name="exercise_1rm_title">Estimated 1RM</string>
     <string name="exercise_1rm_based_on">Best: %1$s %2$s × %3$d %4$s</string>
     <string name="exercise_1rm_zones_cta">Zones</string>
+
+    <!-- Set Data Validation -->
+    <string name="set_validation_title">Check this set?</string>
+    <string name="set_validation_extreme_weight">%1$s %2$s looks unusually heavy for %3$s. Log it anyway?</string>
+    <string name="set_validation_weight_jump">%1$s %2$s is a large jump from your previous best (%3$s %2$s) on %4$s. Log it anyway?</string>
+    <string name="set_validation_extreme_reps">%1$d reps looks unusually high for %2$s. Log it anyway?</string>
+    <string name="set_validation_confirm">Log anyway</string>
+    <string name="set_validation_edit">Edit set</string>
 </resources>
 

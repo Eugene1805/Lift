@@ -67,7 +67,11 @@ fun ActiveWorkoutScreen(
         }
     }
 
-    ActiveWorkoutDialogsHost(screenState = screenState, onEvent = onEvent)
+    ActiveWorkoutDialogsHost(
+        screenState = screenState,
+        pendingSetValidation = uiState.pendingSetValidation,
+        onEvent = onEvent
+    )
 
     val formattedTime = rememberFormattedElapsedTime(uiState.elapsedTime)
     val weightUnitLabel = rememberWeightUnitLabel(uiState.userSettings.weightUnit)
@@ -163,6 +167,7 @@ private fun AutoDismissExerciseSnackbarEffect(screenState: WorkoutScreenState) {
 
 @Composable
 private fun ActiveWorkoutDialogsHost(
+    pendingSetValidation: PendingSetValidation?,
     screenState: WorkoutScreenState,
     onEvent: (ActiveWorkoutUiEvent) -> Unit
 ) {
@@ -222,6 +227,12 @@ private fun ActiveWorkoutDialogsHost(
             }
         )
     }
+
+    ActiveSetValidationDialog(
+        pending = pendingSetValidation,
+        onConfirm = { onEvent(ActiveWorkoutUiEvent.ConfirmSetValidation) },
+        onDismiss = { onEvent(ActiveWorkoutUiEvent.DismissSetValidation) }
+    )
 }
 
 @Composable

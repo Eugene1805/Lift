@@ -1027,5 +1027,13 @@
     <string name="exercise_1rm_title">1RM Estimado</string>
     <string name="exercise_1rm_based_on">Mejor serie: %1$s %2$s × %3$d %4$s</string>
     <string name="exercise_1rm_zones_cta">Zonas</string>
+
+    <!-- Set Data Validation -->
+    <string name="set_validation_title">¿Revisar esta serie?</string>
+    <string name="set_validation_extreme_weight">%1$s %2$s parece inusualmente pesado para %3$s. ¿Registrarlo de todas formas?</string>
+    <string name="set_validation_weight_jump">%1$s %2$s es un salto grande respecto a tu mejor registro (%3$s %2$s) en %4$s. ¿Registrarlo de todas formas?</string>
+    <string name="set_validation_extreme_reps">%1$d repeticiones parece inusualmente alto para %2$s. ¿Registrarlo de todas formas?</string>
+    <string name="set_validation_confirm">Registrar igual</string>
+    <string name="set_validation_edit">Editar serie</string>
 </resources>
 

@@ -7,6 +7,13 @@ import com.eugene.lift.domain.model.UserSettings
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutCompletionSummary
 import com.eugene.lift.domain.model.WorkoutSet
+import com.eugene.lift.domain.util.SetValidationWarning
+
+data class PendingSetValidation(
+    val exerciseIndex: Int,
+    val setIndex: Int,
+    val warning: SetValidationWarning
+)
 
 data class ReorderUiState(
     val isReorderMode: Boolean = false,
@@ -26,7 +33,8 @@ data class ActiveWorkoutUiState(
     val hasTemplate: Boolean = false,
     val hasWorkoutBeenModified: Boolean = false,
     val sessionNote: String? = null,
-    val reorderState: ReorderUiState = ReorderUiState()
+    val reorderState: ReorderUiState = ReorderUiState(),
+    val pendingSetValidation: PendingSetValidation? = null
 )
 
 sealed interface ActiveWorkoutUiEvent {
@@ -55,6 +63,8 @@ sealed interface ActiveWorkoutUiEvent {
     data object ToggleReorderMode : ActiveWorkoutUiEvent
     data class RemoveExercise(val exerciseIndex: Int) : ActiveWorkoutUiEvent
     data class ReplaceExercise(val exerciseIndex: Int) : ActiveWorkoutUiEvent
+    data object ConfirmSetValidation : ActiveWorkoutUiEvent
+    data object DismissSetValidation : ActiveWorkoutUiEvent
 }
 
 sealed interface ActiveWorkoutEffect {

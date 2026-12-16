@@ -1,6 +1,8 @@
 package com.eugene.lift.ui.feature.workout.active
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,8 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.eugene.lift.R
+import com.eugene.lift.domain.model.MascotMood
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutCompletionSummary
+import com.eugene.lift.ui.components.mascot.LiftCatMascot
 import com.eugene.lift.ui.feature.history.formatDuration
 import com.eugene.lift.ui.util.WeightFormatters
 import kotlin.math.roundToInt
@@ -78,7 +82,7 @@ fun WorkoutCompletionDialog(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 CompletionHero(hasPr = hasPr)
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
                 Text(
                     text = stringResource(
                         if (hasPr) R.string.workout_summary_pr_title
@@ -105,7 +109,10 @@ fun WorkoutCompletionDialog(
                 Spacer(modifier = Modifier.height(24.dp))
                 CompletionStats(summary = summary)
 
-                AnimatedVisibility(visible = hasPr) {
+                AnimatedVisibility(
+                    visible = hasPr,
+                    enter = fadeIn() + scaleIn(initialScale = 0.92f)
+                ) {
                     PersonalRecordCelebration(count = summary.personalRecordCount)
                 }
 
@@ -125,22 +132,10 @@ fun WorkoutCompletionDialog(
 
 @Composable
 private fun CompletionHero(hasPr: Boolean) {
-    Surface(
-        modifier = Modifier.size(76.dp),
-        shape = CircleShape,
-        color = if (hasPr) MaterialTheme.colorScheme.tertiaryContainer
-        else MaterialTheme.colorScheme.primaryContainer
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = if (hasPr) Icons.Default.EmojiEvents else Icons.Default.CheckCircle,
-                contentDescription = null,
-                modifier = Modifier.size(40.dp),
-                tint = if (hasPr) MaterialTheme.colorScheme.onTertiaryContainer
-                else MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
-    }
+    LiftCatMascot(
+        mood = if (hasPr) MascotMood.CELEBRATING_PR else MascotMood.STRONG_HAPPY,
+        size = 116.dp
+    )
 }
 
 @Composable

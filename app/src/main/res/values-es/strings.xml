@@ -914,5 +914,11 @@
     <string name="cd_increase_sets">Aumentar series</string>
     <string name="cd_decrease_sets">Disminuir series</string>
     <string name="cd_rename_day">Renombrar día</string>
+
+    <!-- Mascot -->
+    <string name="cd_mascot_happy">Mascota de Lift celebrando con fuerza</string>
+    <string name="cd_mascot_celebrating">Mascota de Lift celebrando un récord personal</string>
+    <string name="cd_mascot_motivating">Mascota de Lift animándote a entrenar</string>
+    <string name="cd_mascot_at_risk">Mascota de Lift recordándote mantener tu racha</string>
 </resources>
 

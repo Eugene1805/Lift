@@ -918,5 +918,11 @@
     <string name="cd_increase_sets">Increase sets</string>
     <string name="cd_decrease_sets">Decrease sets</string>
     <string name="cd_rename_day">Rename day</string>
+
+    <!-- Mascot -->
+    <string name="cd_mascot_happy">Lift mascot flexing happily</string>
+    <string name="cd_mascot_celebrating">Lift mascot celebrating a personal record</string>
+    <string name="cd_mascot_motivating">Lift mascot cheering you on</string>
+    <string name="cd_mascot_at_risk">Lift mascot reminding you to keep your streak alive</string>
 </resources>
 

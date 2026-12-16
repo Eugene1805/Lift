@@ -31,6 +31,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.DayOfWeek
@@ -89,6 +90,19 @@ data class ProfileUiState(
     val weightUnit: WeightUnit = WeightUnit.KG
 )
 
+private data class ComputedProfileStats(
+    val stats: ProfileStats,
+    val currentStreak: Int,
+    val longestStreak: Int,
+    val totalWorkouts: Int,
+    val mascotMood: MascotMood,
+    val activeDaysThisWeek: Set<DayOfWeek>,
+    val weeklyWorkoutsCount: Int,
+    val achievements: List<AchievementProgress>,
+    val insights: List<TrainingInsight>,
+    val bodyPartFrequencies: List<BodyPartFrequency>
+)
+
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val getCurrentProfileUseCase: GetCurrentProfileUseCase,
@@ -126,7 +140,7 @@ class ProfileViewModel @Inject constructor(
                 .map { it.weightUnit }
                 .distinctUntilChanged()
                 .collect { unit ->
-                    _uiState.value = _uiState.value.copy(weightUnit = unit)
+                    _uiState.update { it.copy(weightUnit = unit) }
                     calculateStats()
                 }
         }
@@ -135,11 +149,11 @@ class ProfileViewModel @Inject constructor(
     private fun loadProfile() {
         viewModelScope.launch {
             val profile = getCurrentProfileUseCase.getOrCreate()
-            _uiState.value = _uiState.value.copy(profile = profile, isLoading = false)
+            _uiState.update { it.copy(profile = profile, isLoading = false) }
 
             getCurrentProfileUseCase().collect { updatedProfile ->
                 if (updatedProfile != null) {
-                    _uiState.value = _uiState.value.copy(profile = updatedProfile)
+                    _uiState.update { it.copy(profile = updatedProfile, isLoading = false) }
                 }
             }
         }
@@ -158,7 +172,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             getExercisesUseCase(com.eugene.lift.domain.usecase.exercise.ExerciseFilter())
                 .collect { exercises ->
-                    _uiState.value = _uiState.value.copy(allExercises = exercises)
+                    _uiState.update { it.copy(allExercises = exercises) }
                 }
         }
     }
@@ -182,9 +196,9 @@ class ProfileViewModel @Inject constructor(
             progressionJobs.remove(id)?.cancel()
         }
         if (toRemove.isNotEmpty()) {
-            _uiState.value = _uiState.value.copy(
-                progressions = _uiState.value.progressions.filter { it.exerciseId in trackedIds }
-            )
+            _uiState.update { state ->
+                state.copy(progressions = state.progressions.filter { it.exerciseId in trackedIds })
+            }
         }
 
         trackedIds.forEach { exerciseId ->
@@ -200,14 +214,16 @@ class ProfileViewModel @Inject constructor(
                     exerciseName = exercise.name,
                     measureType = exercise.measureType
                 ).collect { progression ->
-                    val current = _uiState.value.progressions.toMutableList()
-                    val existingIndex = current.indexOfFirst { it.exerciseId == exerciseId }
-                    if (existingIndex >= 0) {
-                        current[existingIndex] = progression
-                    } else {
-                        current.add(progression)
+                    _uiState.update { state ->
+                        val current = state.progressions.toMutableList()
+                        val existingIndex = current.indexOfFirst { it.exerciseId == exerciseId }
+                        if (existingIndex >= 0) {
+                            current[existingIndex] = progression
+                        } else {
+                            current.add(progression)
+                        }
+                        state.copy(progressions = current.toList())
                     }
-                    _uiState.value = _uiState.value.copy(progressions = current.toList())
                 }
             }
         }
@@ -216,27 +232,27 @@ class ProfileViewModel @Inject constructor(
     // ── Public events ────────────────────────────────────────────────────────
 
     fun setTimeRange(range: TimeRange) {
-        _uiState.value = _uiState.value.copy(selectedTimeRange = range)
+        _uiState.update { it.copy(selectedTimeRange = range) }
         calculateStats()
     }
 
     fun setHeatmapWindow(window: HeatmapWindow) {
-        _uiState.value = _uiState.value.copy(heatmapWindow = window)
+        _uiState.update { it.copy(heatmapWindow = window) }
         val sessionsSnapshot = allSessions
         viewModelScope.launch {
             val computed = withContext(Dispatchers.Default) {
                 bodyPartFrequencyCalculator.calculate(sessionsSnapshot, window, LocalDate.now())
             }
-            _uiState.value = _uiState.value.copy(bodyPartFrequencies = computed)
+            _uiState.update { it.copy(bodyPartFrequencies = computed) }
         }
     }
 
     fun showExercisePicker() {
-        _uiState.value = _uiState.value.copy(showExercisePickerDialog = true)
+        _uiState.update { it.copy(showExercisePickerDialog = true) }
     }
 
     fun hideExercisePicker() {
-        _uiState.value = _uiState.value.copy(showExercisePickerDialog = false)
+        _uiState.update { it.copy(showExercisePickerDialog = false) }
     }
 
     fun toggleTrackedExercise(exerciseId: String) {
@@ -283,7 +299,7 @@ class ProfileViewModel @Inject constructor(
                 val longestStreak = statsCalculator.calculateLongestWeekStreak(workoutDays)
                 val activeDays = sessionsThisWeek.map { it.date.toLocalDate().dayOfWeek }.toSet()
 
-                _uiState.value.copy(
+                ComputedProfileStats(
                     stats = statsCalculator.calculateStats(snapshot, range, now),
                     currentStreak = currentStreak,
                     longestStreak = longestStreak,
@@ -304,7 +320,21 @@ class ProfileViewModel @Inject constructor(
                     )
                 )
             }
-            _uiState.value = computed
+
+            _uiState.update { state ->
+                state.copy(
+                    stats = computed.stats,
+                    currentStreak = computed.currentStreak,
+                    longestStreak = computed.longestStreak,
+                    totalWorkouts = computed.totalWorkouts,
+                    mascotMood = computed.mascotMood,
+                    activeDaysThisWeek = computed.activeDaysThisWeek,
+                    weeklyWorkoutsCount = computed.weeklyWorkoutsCount,
+                    achievements = computed.achievements,
+                    insights = computed.insights,
+                    bodyPartFrequencies = computed.bodyPartFrequencies
+                )
+            }
         }
     }
 }

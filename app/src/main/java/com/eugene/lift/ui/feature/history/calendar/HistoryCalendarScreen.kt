@@ -41,7 +41,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eugene.lift.R
-import com.eugene.lift.ui.feature.history.HistoryUiItem
 import com.eugene.lift.ui.feature.history.HistoryViewModel
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -55,12 +54,7 @@ fun HistoryCalendarRoute(
     onDateClick: (LocalDate) -> Unit,
     viewModel: HistoryViewModel = hiltViewModel()
 ) {
-    val historyItems by viewModel.historyItems.collectAsStateWithLifecycle()
-    val workoutDays = remember(historyItems) {
-        historyItems.filterIsInstance<HistoryUiItem.SessionItem>()
-            .map { it.session.date.toLocalDate() }
-            .toSet()
-    }
+    val workoutDays by viewModel.workoutDays.collectAsStateWithLifecycle()
 
     HistoryCalendarScreen(
         workoutDays = workoutDays,

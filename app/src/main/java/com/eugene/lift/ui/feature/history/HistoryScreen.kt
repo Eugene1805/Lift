@@ -147,7 +147,10 @@ fun HistoryRoute(
         onCompareClick = onCompareClick,
         onSettingsClick = onSettingsClick,
         scrollToDate = scrollToDate,
-        onScrollConsumed = onScrollConsumed
+        onScrollConsumed = {
+            viewModel.clearPendingScrollDate()
+            onScrollConsumed()
+        }
     )
 }
 
@@ -180,6 +183,8 @@ fun HistoryScreen(
     HistoryScrollEffect(
         scrollToDate = scrollToDate,
         targetScrollIndex = targetScrollIndex,
+        isHistoryLoading = isHistoryLoading,
+        hasMoreHistory = hasMoreHistory,
         listState = listState,
         onScrollConsumed = onScrollConsumed
     )
@@ -267,15 +272,19 @@ private fun rememberTargetScrollIndex(
 private fun HistoryScrollEffect(
     scrollToDate: LocalDate?,
     targetScrollIndex: Int,
+    isHistoryLoading: Boolean,
+    hasMoreHistory: Boolean,
     listState: LazyListState,
     onScrollConsumed: () -> Unit
 ) {
-    LaunchedEffect(scrollToDate, targetScrollIndex) {
+    LaunchedEffect(scrollToDate, targetScrollIndex, isHistoryLoading, hasMoreHistory) {
         if (scrollToDate == null) return@LaunchedEffect
         if (targetScrollIndex >= 0) {
             listState.animateScrollToItem(targetScrollIndex)
+            onScrollConsumed()
+        } else if (!isHistoryLoading && !hasMoreHistory) {
+            onScrollConsumed()
         }
-        onScrollConsumed()
     }
 }
 

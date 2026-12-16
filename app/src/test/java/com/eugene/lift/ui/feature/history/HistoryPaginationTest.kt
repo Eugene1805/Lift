@@ -1,6 +1,7 @@
 package com.eugene.lift.ui.feature.history
 
 import com.eugene.lift.domain.model.WorkoutSession
+import com.eugene.lift.ui.feature.profile.ProfileStatsCalculator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -47,5 +48,38 @@ class HistoryPaginationTest {
 
         val missingDate = LocalDate.of(2020, 1, 1)
         assertEquals(30, requiredLimitForDate(fortySessions, missingDate, currentLimit = 30))
+    }
+
+    @Test
+    fun `45-week streak remains intact from full workoutDays while paginated feed shows 30`() {
+        val today = LocalDate.of(2026, 6, 15) // Monday
+        val multiWeekSessions = buildList {
+            for (weekIdx in 0 until 45) {
+                val weekMonday = today.minusWeeks(weekIdx.toLong())
+                for (dayOffset in listOf(0L, 1L, 3L, 5L)) {
+                    val d = weekMonday.plusDays(dayOffset)
+                    add(
+                        WorkoutSession(
+                            id = "w${weekIdx}_d$dayOffset",
+                            templateId = null,
+                            name = "Session",
+                            date = d.atTime(18, 0),
+                            durationSeconds = 3600L
+                        )
+                    )
+                }
+            }
+        }.sortedByDescending { it.date }
+
+        val paginated = paginateHistorySessions(multiWeekSessions, limit = HISTORY_PAGE_SIZE)
+        assertEquals(30, paginated.visible.size)
+        assertTrue(paginated.hasMore)
+
+        val calculator = ProfileStatsCalculator()
+        val fullDays = multiWeekSessions.map { it.date.toLocalDate() }.toSet()
+        val truncatedDays = paginated.visible.map { it.date.toLocalDate() }.toSet()
+
+        assertEquals(45, calculator.calculateCurrentWeekStreak(fullDays, today))
+        assertEquals(8, calculator.calculateCurrentWeekStreak(truncatedDays, today))
     }
 }

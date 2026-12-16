@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -83,16 +84,32 @@ class HistoryViewModel @Inject constructor(
         .map { it.languageCode.ifBlank { systemLanguageCode() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), systemLanguageCode())
 
+    private val allSessions = getWorkoutHistoryUseCase()
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
+
+    val workoutDays: StateFlow<Set<LocalDate>> = allSessions
+        .map { sessions -> sessions.map { it.date.toLocalDate() }.toSet() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
     private val visibleLimit = MutableStateFlow(HISTORY_PAGE_SIZE)
+    private val pendingScrollDate = MutableStateFlow<LocalDate?>(null)
     private var latestSessions: List<WorkoutSession> = emptyList()
 
     val feedState: StateFlow<HistoryFeedState> = combine(
-        getWorkoutHistoryUseCase(),
+        allSessions,
         languageCode,
-        visibleLimit
-    ) { sessions, lang, limit ->
+        visibleLimit,
+        pendingScrollDate
+    ) { sessions, lang, limit, targetDate ->
         latestSessions = sessions
-        val page = paginateHistorySessions(sessions, limit)
+        val effectiveLimit = targetDate?.let {
+            requiredLimitForDate(sessions, it, limit)
+        } ?: limit
+        if (effectiveLimit > visibleLimit.value) {
+            visibleLimit.value = effectiveLimit
+        }
+
+        val page = paginateHistorySessions(sessions, effectiveLimit)
         HistoryFeedState(
             items = groupSessionsByDate(page.visible, lang),
             isLoading = false,
@@ -121,10 +138,15 @@ class HistoryViewModel @Inject constructor(
     }
 
     fun ensureDateVisible(date: LocalDate) {
+        pendingScrollDate.value = date
         val required = requiredLimitForDate(latestSessions, date, visibleLimit.value)
         if (required > visibleLimit.value) {
             visibleLimit.value = required
         }
+    }
+
+    fun clearPendingScrollDate() {
+        pendingScrollDate.value = null
     }
 
     private fun groupSessionsByDate(sessions: List<WorkoutSession>, languageCode: String): List<HistoryUiItem> {

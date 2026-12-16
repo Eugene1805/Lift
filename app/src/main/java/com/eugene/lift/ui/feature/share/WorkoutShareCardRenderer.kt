@@ -7,10 +7,12 @@ import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.text.TextPaint
 import android.text.TextUtils
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.graphics.ColorUtils
 import com.eugene.lift.R
@@ -57,15 +59,17 @@ object WorkoutShareCardRenderer {
             R.drawable.mascot_cat_happy
         }
         val mascotBitmap = BitmapFactory.decodeResource(context.resources, mascotRes)
+        val logoBitmap = decodeAppLogoBitmap(context)
 
         try {
             when (format) {
-                ShareCardFormat.STORY_9_16 -> drawStoryLayout(canvas, data, labels, palette, typefaces, mascotBitmap)
-                ShareCardFormat.SQUARE_1_1 -> drawSquareLayout(canvas, data, labels, palette, typefaces, mascotBitmap)
-                ShareCardFormat.TRANSPARENT_STICKER -> drawStickerLayout(canvas, data, labels, palette, typefaces, mascotBitmap)
+                ShareCardFormat.STORY_9_16 -> drawStoryLayout(canvas, data, labels, palette, typefaces, mascotBitmap, logoBitmap)
+                ShareCardFormat.SQUARE_1_1 -> drawSquareLayout(canvas, data, labels, palette, typefaces, mascotBitmap, logoBitmap)
+                ShareCardFormat.TRANSPARENT_STICKER -> drawStickerLayout(canvas, data, labels, palette, typefaces, mascotBitmap, logoBitmap)
             }
         } finally {
             mascotBitmap?.recycle()
+            logoBitmap?.recycle()
         }
 
         return bitmap
@@ -159,13 +163,28 @@ object WorkoutShareCardRenderer {
         }
     }
 
+    private fun decodeAppLogoBitmap(context: Context): Bitmap? {
+        val drawable = ContextCompat.getDrawable(context, R.mipmap.ic_launcher_round) ?: return null
+        val sizePx = 96
+        val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+        val logoCanvas = Canvas(bmp)
+        val clipPath = Path().apply {
+            addCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f, Path.Direction.CW)
+        }
+        logoCanvas.clipPath(clipPath)
+        drawable.setBounds(0, 0, sizePx, sizePx)
+        drawable.draw(logoCanvas)
+        return bmp
+    }
+
     private fun drawStoryLayout(
         canvas: Canvas,
         data: ShareWorkoutData,
         labels: ShareCardLabels,
         palette: SharePalette,
         typefaces: ShareCardTypefaces,
-        mascotBitmap: Bitmap?
+        mascotBitmap: Bitmap?,
+        logoBitmap: Bitmap?
     ) {
         canvas.drawColor(palette.canvasBackground)
         drawOuterFrame(canvas, padding = 56f, cornerRadius = 52f, palette = palette)
@@ -245,7 +264,8 @@ object WorkoutShareCardRenderer {
             centerX = 540f,
             baselineY = 1816f,
             palette = palette,
-            typefaces = typefaces
+            typefaces = typefaces,
+            logoBitmap = logoBitmap
         )
     }
 
@@ -255,7 +275,8 @@ object WorkoutShareCardRenderer {
         labels: ShareCardLabels,
         palette: SharePalette,
         typefaces: ShareCardTypefaces,
-        mascotBitmap: Bitmap?
+        mascotBitmap: Bitmap?,
+        logoBitmap: Bitmap?
     ) {
         canvas.drawColor(palette.canvasBackground)
         drawOuterFrame(canvas, padding = 42f, cornerRadius = 42f, palette = palette)
@@ -329,7 +350,8 @@ object WorkoutShareCardRenderer {
             centerX = 540f,
             baselineY = 1012f,
             palette = palette,
-            typefaces = typefaces
+            typefaces = typefaces,
+            logoBitmap = logoBitmap
         )
     }
 
@@ -339,7 +361,8 @@ object WorkoutShareCardRenderer {
         labels: ShareCardLabels,
         palette: SharePalette,
         typefaces: ShareCardTypefaces,
-        mascotBitmap: Bitmap?
+        mascotBitmap: Bitmap?,
+        logoBitmap: Bitmap?
     ) {
         canvas.drawColor(Color.TRANSPARENT)
 
@@ -415,9 +438,18 @@ object WorkoutShareCardRenderer {
             textSize = 26f
             typeface = typefaces.displaySemiBold
             letterSpacing = 0.03f
-            textAlign = Paint.Align.CENTER
+            textAlign = Paint.Align.LEFT
         }
-        canvas.drawText("Lift  ·  ${labels.formattedDate}", 540f, 974f, stampPaint)
+        drawCenteredLogoWithText(
+            canvas = canvas,
+            text = "Lift  ·  ${labels.formattedDate}",
+            textPaint = stampPaint,
+            centerX = 540f,
+            baselineY = 974f,
+            logoSize = 30f,
+            logoBitmap = logoBitmap,
+            borderColor = palette.border
+        )
     }
 
     private fun drawOuterFrame(
@@ -772,15 +804,58 @@ object WorkoutShareCardRenderer {
         centerX: Float,
         baselineY: Float,
         palette: SharePalette,
-        typefaces: ShareCardTypefaces
+        typefaces: ShareCardTypefaces,
+        logoBitmap: Bitmap?
     ) {
         val footerPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             color = palette.secondaryText
             textSize = 25f
             typeface = typefaces.bodyRegular
             letterSpacing = 0.04f
-            textAlign = Paint.Align.CENTER
+            textAlign = Paint.Align.LEFT
         }
-        canvas.drawText(tagline, centerX, baselineY, footerPaint)
+        drawCenteredLogoWithText(
+            canvas = canvas,
+            text = tagline,
+            textPaint = footerPaint,
+            centerX = centerX,
+            baselineY = baselineY,
+            logoSize = 34f,
+            logoBitmap = logoBitmap,
+            borderColor = palette.border
+        )
+    }
+
+    private fun drawCenteredLogoWithText(
+        canvas: Canvas,
+        text: String,
+        textPaint: TextPaint,
+        centerX: Float,
+        baselineY: Float,
+        logoSize: Float,
+        logoBitmap: Bitmap?,
+        borderColor: Int
+    ) {
+        val textWidth = textPaint.measureText(text)
+        val gap = if (logoBitmap != null) 12f else 0f
+        val totalWidth = (if (logoBitmap != null) logoSize else 0f) + gap + textWidth
+        var cursorX = centerX - totalWidth / 2f
+
+        if (logoBitmap != null) {
+            val topY = baselineY - logoSize * 0.78f
+            val destRect = RectF(cursorX, topY, cursorX + logoSize, topY + logoSize)
+            val bmpPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+            canvas.drawBitmap(logoBitmap, Rect(0, 0, logoBitmap.width, logoBitmap.height), destRect, bmpPaint)
+
+            val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = borderColor
+                style = Paint.Style.STROKE
+                strokeWidth = 1.5f
+            }
+            canvas.drawCircle(destRect.centerX(), destRect.centerY(), logoSize / 2f, ringPaint)
+            cursorX += logoSize + gap
+        }
+
+        canvas.drawText(text, cursorX, baselineY, textPaint)
     }
 }

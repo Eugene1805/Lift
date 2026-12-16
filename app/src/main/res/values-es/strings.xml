@@ -974,6 +974,6 @@
     </plurals>
     <string name="share_card_top_lifts">Mejores levantamientos</string>
     <string name="share_card_more_exercises">+ %1$d más</string>
-    <string name="share_card_footer">Registrado sin conexión en Lift</string>
+    <string name="share_card_footer">Entrenado con Lift</string>
 </resources>
 

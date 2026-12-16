@@ -1,9 +1,13 @@
 package com.eugene.lift.ui.feature.workout.active
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +15,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,18 +26,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -44,7 +55,10 @@ import com.eugene.lift.R
 import com.eugene.lift.domain.model.DistanceUnit
 import com.eugene.lift.domain.model.MeasureType
 import com.eugene.lift.domain.model.WorkoutSet
+import com.eugene.lift.domain.util.WeightQuickAdjuster
 import com.eugene.lift.ui.util.WeightFormatters
+import kotlinx.coroutines.delay
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 @Composable
@@ -111,17 +125,102 @@ fun SetRowItem(
 }
 
 @Composable
+private fun QuickDeltaBadge(
+    deltaLabel: String?,
+    modifier: Modifier = Modifier
+) {
+    AnimatedVisibility(
+        visible = deltaLabel != null,
+        enter = fadeIn(),
+        exit = fadeOut(),
+        modifier = modifier
+    ) {
+        Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.primary
+        ) {
+            Text(
+                text = deltaLabel.orEmpty(),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+            )
+        }
+    }
+}
+
+@Composable
 private fun RowScope.RepsWeightRow(set: WorkoutSet, context: SetRowContext, callbacks: SetRowCallbacks) {
     val historyDisplayWeight = context.historySet?.weight
+    val weightUnit = context.userSettings.weightUnit
+    val haptic = LocalHapticFeedback.current
+    val thresholdPx = with(LocalDensity.current) { 32.dp.toPx() }
+    var lastDeltaLabel by remember(set.id) { mutableStateOf<String?>(null) }
+    var deltaTriggerCount by remember(set.id) { mutableIntStateOf(0) }
+
+    LaunchedEffect(deltaTriggerCount) {
+        if (deltaTriggerCount > 0) {
+            delay(900)
+            lastDeltaLabel = null
+        }
+    }
+
     Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
-        CompactDecimalInput(
-            value = if (set.weight > 0) WeightFormatters.formatWeight(set.weight, context.userSettings.weightUnit) else "",
-            onValueChange = callbacks.onWeightChange,
-            placeholder = { Text("0") },
-            enabled = !set.completed
-        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .pointerInput(set.id, set.weight, set.completed, weightUnit) {
+                    if (set.completed) return@pointerInput
+                    var dragAccum = 0f
+                    var workingWeight = set.weight
+                    detectHorizontalDragGestures(
+                        onDragStart = {
+                            dragAccum = 0f
+                            workingWeight = set.weight
+                        },
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            dragAccum += dragAmount
+                            if (abs(dragAccum) >= thresholdPx) {
+                                val deltaSteps = if (dragAccum > 0f) 1 else -1
+                                dragAccum = 0f
+                                val updated = WeightQuickAdjuster.adjust(workingWeight, deltaSteps, weightUnit)
+                                if (updated != workingWeight) {
+                                    val diff = updated - workingWeight
+                                    workingWeight = updated
+                                    val formatted = if (updated > 0.0) {
+                                        WeightFormatters.formatWeight(updated, weightUnit)
+                                    } else {
+                                        ""
+                                    }
+                                    callbacks.onWeightChange(formatted)
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    val prefix = if (diff > 0.0) "+" else "-"
+                                    lastDeltaLabel = "$prefix${WeightFormatters.formatWeight(abs(diff), weightUnit)}"
+                                    deltaTriggerCount++
+                                }
+                            }
+                        }
+                    )
+                }
+        ) {
+            CompactDecimalInput(
+                value = if (set.weight > 0) WeightFormatters.formatWeight(set.weight, weightUnit) else "",
+                onValueChange = callbacks.onWeightChange,
+                placeholder = { Text("0") },
+                enabled = !set.completed
+            )
+
+            QuickDeltaBadge(
+                deltaLabel = lastDeltaLabel,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(y = (-12).dp)
+            )
+        }
         if (historyDisplayWeight != null) {
-            HistoryText("${WeightFormatters.formatWeight(historyDisplayWeight, context.userSettings.weightUnit)} ${context.weightUnitLabel}")
+            HistoryText("${WeightFormatters.formatWeight(historyDisplayWeight, weightUnit)} ${context.weightUnitLabel}")
         }
     }
     Column(modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {

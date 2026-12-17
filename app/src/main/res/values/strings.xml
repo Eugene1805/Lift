@@ -1113,5 +1113,16 @@
     <string name="ffmi_cat_athletic">Athletic</string>
     <string name="ffmi_cat_superior">Superior</string>
     <string name="ffmi_cat_elite">Near natural limit</string>
+
+    <!-- Progress Hub & Profile Quick Actions -->
+    <string name="progress_hub_title">Progress &amp; Stats</string>
+    <string name="progress_hub_tab_insights">Insights</string>
+    <string name="progress_hub_tab_charts">Charts</string>
+    <string name="progress_hub_tab_exercises">Exercises</string>
+    <string name="progress_hub_no_insights">Complete a few more workouts to unlock automated training insights.</string>
+    <string name="history_quick_progress_title">Progress &amp; Stats</string>
+    <string name="history_quick_progress_subtitle">%1$d/%2$d badges</string>
+    <string name="history_quick_ffmi_title">FFMI Calculator</string>
+    <string name="history_quick_ffmi_subtitle">Lean mass index</string>
 </resources>
 

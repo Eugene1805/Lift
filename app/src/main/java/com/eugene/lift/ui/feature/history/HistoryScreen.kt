@@ -1,14 +1,19 @@
 package com.eugene.lift.ui.feature.history
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -21,6 +26,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -31,44 +38,27 @@ import com.eugene.lift.R
 import com.eugene.lift.domain.model.UserSettings
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.domain.model.WorkoutSession
-import com.eugene.lift.domain.usecase.profile.HeatmapWindow
 import com.eugene.lift.ui.components.HistoryEmptyState
-import com.eugene.lift.ui.feature.profile.AchievementsSection
-import com.eugene.lift.ui.feature.profile.BodyPartFrequencySection
-import com.eugene.lift.ui.feature.profile.DashboardSection
-import com.eugene.lift.ui.feature.profile.ExerciseProgressionSection
-import com.eugene.lift.ui.feature.profile.HistogramSection
 import com.eugene.lift.ui.feature.profile.ProfileHeader
 import com.eugene.lift.ui.feature.profile.ProfileSkeletonLoader
 import com.eugene.lift.ui.feature.profile.ProfileUiState
 import com.eugene.lift.ui.feature.profile.ProfileViewModel
-import com.eugene.lift.ui.feature.profile.SmartInsightsSection
 import com.eugene.lift.ui.feature.profile.StreakMascotCard
-import com.eugene.lift.ui.feature.profile.TimeRange
 import com.eugene.lift.ui.util.WeightFormatters
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
 data class HistoryProfileActions(
     val onEditProfileClick: () -> Unit = {},
-    val onTimeRangeChange: (TimeRange) -> Unit = {},
-    val onHeatmapWindowChange: (HeatmapWindow) -> Unit = {},
-    val onShowExercisePicker: () -> Unit = {},
-    val onHideExercisePicker: () -> Unit = {},
-    val onToggleTrackedExercise: (String) -> Unit = {},
-    val onRemoveTrackedExercise: (String) -> Unit = {}
+    val onProgressHubClick: () -> Unit = {},
+    val onFfmiClick: () -> Unit = {}
 )
 
 internal enum class HistoryPrefixSlot(val key: String) {
     PROFILE_SKELETON("profile_skeleton"),
     PROFILE_HEADER("profile_header"),
     PROFILE_STREAK_MASCOT("profile_streak_mascot"),
-    PROFILE_ACHIEVEMENTS("profile_achievements"),
-    PROFILE_INSIGHTS("profile_insights"),
-    PROFILE_MUSCLE_HEATMAP("profile_muscle_heatmap"),
-    PROFILE_HISTOGRAM("profile_histogram"),
-    PROFILE_DASHBOARD("profile_dashboard"),
-    PROFILE_PROGRESSIONS("profile_progressions"),
+    PROFILE_QUICK_HUB("profile_quick_hub"),
     HISTORY_SECTION_HEADER("history_section_header")
 }
 
@@ -79,12 +69,7 @@ internal fun buildHistoryPrefixSlots(isProfileLoading: Boolean): List<HistoryPre
         listOf(
             HistoryPrefixSlot.PROFILE_HEADER,
             HistoryPrefixSlot.PROFILE_STREAK_MASCOT,
-            HistoryPrefixSlot.PROFILE_ACHIEVEMENTS,
-            HistoryPrefixSlot.PROFILE_INSIGHTS,
-            HistoryPrefixSlot.PROFILE_MUSCLE_HEATMAP,
-            HistoryPrefixSlot.PROFILE_HISTOGRAM,
-            HistoryPrefixSlot.PROFILE_DASHBOARD,
-            HistoryPrefixSlot.PROFILE_PROGRESSIONS,
+            HistoryPrefixSlot.PROFILE_QUICK_HUB,
             HistoryPrefixSlot.HISTORY_SECTION_HEADER
         )
     }
@@ -109,6 +94,8 @@ fun HistoryRoute(
     onCompareClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
+    onProgressHubClick: () -> Unit = {},
+    onFfmiClick: () -> Unit = {},
     scrollToDate: LocalDate?,
     onScrollConsumed: () -> Unit,
     viewModel: HistoryViewModel = hiltViewModel(),
@@ -122,15 +109,11 @@ fun HistoryRoute(
         scrollToDate?.let { viewModel.ensureDateVisible(it) }
     }
 
-    val profileActions = remember(profileViewModel, onEditProfileClick) {
+    val profileActions = remember(onEditProfileClick, onProgressHubClick, onFfmiClick) {
         HistoryProfileActions(
             onEditProfileClick = onEditProfileClick,
-            onTimeRangeChange = profileViewModel::setTimeRange,
-            onHeatmapWindowChange = profileViewModel::setHeatmapWindow,
-            onShowExercisePicker = profileViewModel::showExercisePicker,
-            onHideExercisePicker = profileViewModel::hideExercisePicker,
-            onToggleTrackedExercise = profileViewModel::toggleTrackedExercise,
-            onRemoveTrackedExercise = profileViewModel::removeTrackedExercise
+            onProgressHubClick = onProgressHubClick,
+            onFfmiClick = onFfmiClick
         )
     }
 
@@ -438,55 +421,13 @@ private fun HistoryPrefixSlotItem(
                 modifier = cardModifier
             )
         }
-        HistoryPrefixSlot.PROFILE_ACHIEVEMENTS -> {
-            AchievementsSection(
-                achievements = profileUiState.achievements,
+        HistoryPrefixSlot.PROFILE_QUICK_HUB -> {
+            ProfileQuickHubRow(
+                profileUiState = profileUiState,
+                onProgressHubClick = profileActions.onProgressHubClick,
+                onFfmiClick = profileActions.onFfmiClick,
                 modifier = cardModifier
             )
-        }
-        HistoryPrefixSlot.PROFILE_INSIGHTS -> {
-            SmartInsightsSection(
-                insights = profileUiState.insights,
-                modifier = cardModifier
-            )
-        }
-        HistoryPrefixSlot.PROFILE_MUSCLE_HEATMAP -> {
-            BodyPartFrequencySection(
-                frequencies = profileUiState.bodyPartFrequencies,
-                selectedWindow = profileUiState.heatmapWindow,
-                onWindowChange = profileActions.onHeatmapWindowChange,
-                modifier = cardModifier
-            )
-        }
-        HistoryPrefixSlot.PROFILE_HISTOGRAM -> {
-            HistogramSection(
-                stats = profileUiState.stats,
-                selectedTimeRange = profileUiState.selectedTimeRange,
-                weightUnit = profileUiState.weightUnit,
-                onTimeRangeChange = profileActions.onTimeRangeChange,
-                modifier = cardModifier
-            )
-        }
-        HistoryPrefixSlot.PROFILE_DASHBOARD -> {
-            DashboardSection(
-                stats = profileUiState.stats,
-                modifier = cardModifier
-            )
-        }
-        HistoryPrefixSlot.PROFILE_PROGRESSIONS -> {
-            Box(modifier = cardModifier) {
-                ExerciseProgressionSection(
-                    progressions = profileUiState.progressions,
-                    allExercises = profileUiState.allExercises,
-                    trackedIds = profileUiState.progressions.map { it.exerciseId },
-                    showPickerDialog = profileUiState.showExercisePickerDialog,
-                    weightUnit = profileUiState.weightUnit,
-                    onAddClick = profileActions.onShowExercisePicker,
-                    onRemoveClick = profileActions.onRemoveTrackedExercise,
-                    onToggleExercise = profileActions.onToggleTrackedExercise,
-                    onDismissPicker = profileActions.onHideExercisePicker
-                )
-            }
         }
         HistoryPrefixSlot.HISTORY_SECTION_HEADER -> {
             Text(
@@ -496,6 +437,84 @@ private fun HistoryPrefixSlotItem(
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
             )
+        }
+    }
+}
+
+@Composable
+private fun ProfileQuickHubRow(
+    profileUiState: ProfileUiState,
+    onProgressHubClick: () -> Unit,
+    onFfmiClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val unlockedCount = profileUiState.achievements.count { it.unlocked }
+    val totalBadges = profileUiState.achievements.size
+
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        ProfileQuickTile(
+            icon = Icons.Default.BarChart,
+            title = stringResource(R.string.history_quick_progress_title),
+            subtitle = stringResource(R.string.history_quick_progress_subtitle, unlockedCount, totalBadges),
+            onClick = onProgressHubClick,
+            modifier = Modifier.weight(1f)
+        )
+        ProfileQuickTile(
+            icon = Icons.Default.Calculate,
+            title = stringResource(R.string.history_quick_ffmi_title),
+            subtitle = stringResource(R.string.history_quick_ffmi_subtitle),
+            onClick = onFfmiClick,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun ProfileQuickTile(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(22.dp)
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

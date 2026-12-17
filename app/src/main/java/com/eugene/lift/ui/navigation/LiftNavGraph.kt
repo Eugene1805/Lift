@@ -19,7 +19,9 @@ import com.eugene.lift.ui.feature.history.calendar.HistoryCalendarRoute as Histo
 import com.eugene.lift.ui.feature.history.compare.SessionCompareRoute as SessionCompareRouteScreen
 import com.eugene.lift.ui.feature.history.detail.SessionDetailRoute as SessionDetailRouteScreen
 import com.eugene.lift.ui.feature.onboarding.OnboardingRoute as OnboardingRouteScreen
+import com.eugene.lift.ui.feature.profile.ProgressHubRoute as ProgressHubRouteScreen
 import com.eugene.lift.ui.feature.profile.edit.EditProfileRoute as EditProfileRouteScreen
+import com.eugene.lift.ui.feature.profile.tools.FfmiCalculatorRoute as FfmiCalculatorRouteScreen
 import com.eugene.lift.ui.feature.settings.SettingsRoute
 import com.eugene.lift.ui.feature.workout.WorkoutRoute
 import com.eugene.lift.ui.feature.workout.WorkoutUiEvent
@@ -109,6 +111,8 @@ fun LiftNavGraph(
         sessionCompareScreen(navController)
         historyCalendarScreen(navController)
         editProfileScreen(navController)
+        progressHubScreen(navController)
+        ffmiCalculatorScreen(navController)
         routineGeneratorScreen(navController)
     }
 }
@@ -128,6 +132,22 @@ private fun NavGraphBuilder.onboardingScreen(navController: NavHostController) {
 private fun NavGraphBuilder.editProfileScreen(navController: NavHostController) {
     composable<EditProfileRoute> {
         EditProfileRouteScreen(
+            onNavigateBack = { navController.popBackStack() }
+        )
+    }
+}
+
+private fun NavGraphBuilder.progressHubScreen(navController: NavHostController) {
+    composable<ProgressHubRoute> {
+        ProgressHubRouteScreen(
+            onNavigateBack = { navController.popBackStack() }
+        )
+    }
+}
+
+private fun NavGraphBuilder.ffmiCalculatorScreen(navController: NavHostController) {
+    composable<FfmiCalculatorRoute> {
+        FfmiCalculatorRouteScreen(
             onNavigateBack = { navController.popBackStack() }
         )
     }
@@ -156,6 +176,12 @@ private fun NavGraphBuilder.historyScreen(navController: NavHostController) {
             },
             onEditProfileClick = {
                 navController.navigate(EditProfileRoute)
+            },
+            onProgressHubClick = {
+                navController.navigate(ProgressHubRoute)
+            },
+            onFfmiClick = {
+                navController.navigate(FfmiCalculatorRoute)
             },
             scrollToDate = scrollDate,
             onScrollConsumed = {

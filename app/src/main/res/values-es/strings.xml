@@ -1109,5 +1109,16 @@
     <string name="ffmi_cat_athletic">Atlético</string>
     <string name="ffmi_cat_superior">Superior</string>
     <string name="ffmi_cat_elite">Cerca del límite natural</string>
+
+    <!-- Progress Hub & Profile Quick Actions -->
+    <string name="progress_hub_title">Progreso y estadísticas</string>
+    <string name="progress_hub_tab_insights">Insights</string>
+    <string name="progress_hub_tab_charts">Gráficas</string>
+    <string name="progress_hub_tab_exercises">Ejercicios</string>
+    <string name="progress_hub_no_insights">Completa algunos entrenamientos más para ver análisis automáticos.</string>
+    <string name="history_quick_progress_title">Progreso y Stats</string>
+    <string name="history_quick_progress_subtitle">%1$d/%2$d logros</string>
+    <string name="history_quick_ffmi_title">Calculadora FFMI</string>
+    <string name="history_quick_ffmi_subtitle">Índice de masa magra</string>
 </resources>
 

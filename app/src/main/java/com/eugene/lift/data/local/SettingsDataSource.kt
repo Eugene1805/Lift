@@ -44,6 +44,7 @@ class SettingsDataSource @Inject constructor(
         val EFFORT_METRIC = stringPreferencesKey("effort_metric") // "RPE", "RIR", or "NONE"
         val AUTO_TIMER_ENABLED = booleanPreferencesKey("auto_timer_enabled")
         val WEEKLY_SUMMARY_ENABLED = booleanPreferencesKey("weekly_summary_enabled")
+        val APP_TOUR_SEEN = booleanPreferencesKey("app_tour_seen")
     }
 
     // Leemos y convertimos los Strings guardados a Enums
@@ -160,6 +161,14 @@ class SettingsDataSource @Inject constructor(
 
     suspend fun setSwipeHintSeen() {
         dataStore.edit { prefs -> prefs[Keys.SWIPE_HINT_SEEN] = true }
+    }
+
+    val isAppTourSeen: Flow<Boolean> = dataStore.data.map { prefs ->
+        prefs[Keys.APP_TOUR_SEEN] ?: false
+    }
+
+    suspend fun setAppTourSeen(seen: Boolean) {
+        dataStore.edit { prefs -> prefs[Keys.APP_TOUR_SEEN] = seen }
     }
 
     suspend fun getBackupSnapshot(): com.eugene.lift.data.backup.SettingsBackupSnapshot {

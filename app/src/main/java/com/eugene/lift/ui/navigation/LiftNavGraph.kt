@@ -49,7 +49,8 @@ fun LiftNavGraph(
     settingsRepository: SettingsRepository,
     modifier: Modifier = Modifier,
     pendingWidgetDestination: WidgetLaunchDestination? = null,
-    onWidgetDestinationConsumed: () -> Unit = {}
+    onWidgetDestinationConsumed: () -> Unit = {},
+    onReplayTour: () -> Unit = {}
 ) {
     val onboardingComplete by settingsRepository.isOnboardingComplete()
         .collectAsStateWithLifecycle(initialValue = null)
@@ -99,7 +100,7 @@ fun LiftNavGraph(
         historyScreen(navController)
         workoutScreen(navController)
         exerciseListScreen(navController)
-        settingsScreen(navController)
+        settingsScreen(navController, onReplayTour)
 
         templateDetailScreen(navController)
         templateEditScreen(navController)
@@ -332,10 +333,14 @@ private fun NavGraphBuilder.exercisePickerScreen(navController: NavHostControlle
     }
 }
 
-private fun NavGraphBuilder.settingsScreen(navController: NavHostController) {
+private fun NavGraphBuilder.settingsScreen(
+    navController: NavHostController,
+    onReplayTour: () -> Unit
+) {
     composable<com.eugene.lift.ui.navigation.SettingsRoute> {
         SettingsRoute(
-            onNavigateBack = { navController.popBackStack() }
+            onNavigateBack = { navController.popBackStack() },
+            onReplayTour = onReplayTour
         )
     }
 }

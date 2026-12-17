@@ -97,6 +97,8 @@ import com.eugene.lift.R
 import com.eugene.lift.domain.model.Folder
 import com.eugene.lift.domain.model.WorkoutTemplate
 import com.eugene.lift.ui.components.WorkoutEmptyState
+import com.eugene.lift.ui.components.tour.AppTourStep
+import com.eugene.lift.ui.components.tour.tourTarget
 import com.eugene.lift.ui.dragdrop.DragContainer
 import com.eugene.lift.ui.feature.share.ShareRoutineSheet
 import com.eugene.lift.ui.feature.workout.components.CreateFolderDialog
@@ -378,25 +380,27 @@ private fun WorkoutTopBar(
     TopAppBar(
         title = { Text(stringResource(R.string.title_workout)) },
         actions = {
-            IconButton(onClick = onMagicGeneratorClick) {
-                Icon(
-                    imageVector = Icons.Default.AutoAwesome,
-                    contentDescription = stringResource(R.string.cd_magic_generator),
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-            IconButton(onClick = onToggleReorderMode) {
-                Icon(
-                    imageVector = if (isReorderMode) Icons.Default.Check else Icons.Default.SwapVert,
-                    contentDescription = stringResource(
-                        if (isReorderMode) R.string.cd_reorder_done else R.string.cd_reorder_exercise
-                    ),
-                    tint = if (isReorderMode) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                )
+            Row(modifier = Modifier.tourTarget(AppTourStep.WORKOUT_ACTIONS)) {
+                IconButton(onClick = onMagicGeneratorClick) {
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = stringResource(R.string.cd_magic_generator),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                IconButton(onClick = onToggleReorderMode) {
+                    Icon(
+                        imageVector = if (isReorderMode) Icons.Default.Check else Icons.Default.SwapVert,
+                        contentDescription = stringResource(
+                            if (isReorderMode) R.string.cd_reorder_done else R.string.cd_reorder_exercise
+                        ),
+                        tint = if (isReorderMode) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                    )
+                }
             }
         },
         windowInsets = WindowInsets(0, 0, 0, 0),

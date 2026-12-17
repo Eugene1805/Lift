@@ -1190,5 +1190,20 @@
     <string name="help_term_features_title">Rutinas mágicas, Comparar y Respaldos</string>
     <string name="help_term_features_summary">Genera rutinas con la varita mágica, compara dos entrenos lado a lado en Historial, comparte fotos de entreno o rutina, y exporta respaldos JSON.</string>
     <string name="help_term_features_example">Todo el motor, widgets y respaldos funcionan 100% offline en tu teléfono.</string>
+
+    <!-- Interactive App Tour -->
+    <string name="tour_step_counter">Paso %1$d de %2$d</string>
+    <string name="tour_skip">Omitir</string>
+    <string name="tour_back">Atrás</string>
+    <string name="tour_next">Siguiente</string>
+    <string name="tour_done">Listo</string>
+    <string name="tour_step_workout_actions_title">Rutinas mágicas y orden rápido</string>
+    <string name="tour_step_workout_actions_desc">Toca la varita para generar un split personalizado o activa el modo de reordenar para arrastrar rutinas y carpetas.</string>
+    <string name="tour_step_nav_workout_title">Tu centro de entrenamiento</string>
+    <string name="tour_step_nav_workout_desc">Inicia cualquier rutina con un toque, retoma entrenos pausados o comparte tus rutinas como imagen y foto.</string>
+    <string name="tour_step_nav_history_title">Perfil, Historial y Progreso</string>
+    <string name="tour_step_nav_history_desc">Consulta tu racha, entrenamientos recientes, Hub de Progreso, comparativa de sesiones, calculadora FFMI, calendario y ajustes.</string>
+    <string name="tour_step_nav_exercises_title">Catálogo de ejercicios y 1RM</string>
+    <string name="tour_step_nav_exercises_desc">Explora ejercicios con animación, historial por ejercicio y tu 1RM estimado con zonas de entrenamiento.</string>
 </resources>
 

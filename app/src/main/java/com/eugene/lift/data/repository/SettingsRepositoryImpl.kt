@@ -96,4 +96,10 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun setWeeklySummaryEnabled(enabled: Boolean) {
         dataSource.setWeeklySummaryEnabled(enabled)
     }
+
+    override fun isAppTourSeen(): Flow<Boolean> = dataSource.isAppTourSeen
+
+    override suspend fun setAppTourSeen(seen: Boolean) {
+        dataSource.setAppTourSeen(seen)
+    }
 }

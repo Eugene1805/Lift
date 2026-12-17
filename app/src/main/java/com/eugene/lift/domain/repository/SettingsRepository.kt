@@ -66,6 +66,8 @@ interface SettingsRepository {
     suspend fun setEffortMetric(metric: String?)
     suspend fun setAutoTimerEnabled(enabled: Boolean)
     suspend fun setWeeklySummaryEnabled(enabled: Boolean)
+    fun isAppTourSeen(): Flow<Boolean>
+    suspend fun setAppTourSeen(seen: Boolean)
 }
 
 

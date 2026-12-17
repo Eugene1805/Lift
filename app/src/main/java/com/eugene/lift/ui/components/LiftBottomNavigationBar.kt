@@ -7,6 +7,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.navigation.NavController
@@ -14,7 +15,12 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import com.eugene.lift.ui.components.tour.AppTourStep
+import com.eugene.lift.ui.components.tour.tourTarget
 import com.eugene.lift.ui.navigation.BottomNavItem
+import com.eugene.lift.ui.navigation.ExerciseListRoute
+import com.eugene.lift.ui.navigation.HistoryRoute
+import com.eugene.lift.ui.navigation.WorkoutRoute
 
 @Composable
 fun LiftBottomNavigationBar(
@@ -33,7 +39,15 @@ fun LiftBottomNavigationBar(
 
             val label = stringResource(item.labelRes)
 
+            val tourStep = when (item.route) {
+                is HistoryRoute -> AppTourStep.NAV_HISTORY
+                is WorkoutRoute -> AppTourStep.NAV_WORKOUT
+                is ExerciseListRoute -> AppTourStep.NAV_EXERCISES
+                else -> null
+            }
+
             NavigationBarItem(
+                modifier = if (tourStep != null) Modifier.tourTarget(tourStep) else Modifier,
                 icon = { Icon(item.icon, contentDescription = label) },
                 label = { Text(text = label, fontWeight = FontWeight.Medium) },
                 selected = isSelected,

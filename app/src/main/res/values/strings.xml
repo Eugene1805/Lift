@@ -1194,5 +1194,20 @@
     <string name="help_term_features_title">Magic Routines, Compare &amp; Backups</string>
     <string name="help_term_features_summary">Auto-generate splits with the Magic wand icon, compare any two sessions side by side in History, share workouts or routines with photos, and export JSON backups.</string>
     <string name="help_term_features_example">All calculations, widgets, and backups run 100% offline on your device.</string>
+
+    <!-- Interactive App Tour -->
+    <string name="tour_step_counter">Step %1$d of %2$d</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_back">Back</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_done">Got it</string>
+    <string name="tour_step_workout_actions_title">Magic Routines &amp; Quick Reorder</string>
+    <string name="tour_step_workout_actions_desc">Tap the wand to generate a tailored training split automatically, or switch reorder mode to drag folders and routines.</string>
+    <string name="tour_step_nav_workout_title">Your Workout Hub</string>
+    <string name="tour_step_nav_workout_desc">Launch any routine with one tap, resume an unfinished draft, or share routines as images and photos.</string>
+    <string name="tour_step_nav_history_title">Profile, History &amp; Analytics</string>
+    <string name="tour_step_nav_history_desc">View your streak mascot, recent workouts, Progress Hub insights, session comparison, FFMI calculator, calendar, and settings.</string>
+    <string name="tour_step_nav_exercises_title">Exercise Library &amp; 1RM</string>
+    <string name="tour_step_nav_exercises_desc">Browse animated movements, custom exercises, and each lift\'s full weight history and estimated 1RM zones.</string>
 </resources>
 

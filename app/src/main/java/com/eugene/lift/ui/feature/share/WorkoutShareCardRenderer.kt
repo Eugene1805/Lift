@@ -182,7 +182,7 @@ object WorkoutShareCardRenderer {
         }
     }
 
-    private fun decodeAppLogoBitmap(context: Context): Bitmap? {
+    internal fun decodeAppLogoBitmap(context: Context): Bitmap? {
         val drawable = ContextCompat.getDrawable(context, R.mipmap.ic_launcher_round) ?: return null
         val sizePx = 96
         val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
@@ -481,7 +481,7 @@ object WorkoutShareCardRenderer {
         )
     }
 
-    private fun drawOuterFrame(
+    internal fun drawOuterFrame(
         canvas: Canvas,
         padding: Float,
         cornerRadius: Float,
@@ -501,7 +501,7 @@ object WorkoutShareCardRenderer {
         canvas.drawRoundRect(rect, cornerRadius, cornerRadius, borderPaint)
     }
 
-    private fun drawTopBrandRow(
+    internal fun drawTopBrandRow(
         canvas: Canvas,
         dateText: String,
         left: Float,
@@ -691,7 +691,7 @@ object WorkoutShareCardRenderer {
         return nf.format(rounded)
     }
 
-    private fun drawStatTile(
+    internal fun drawStatTile(
         canvas: Canvas,
         rect: RectF,
         value: String,
@@ -827,7 +827,7 @@ object WorkoutShareCardRenderer {
         }
     }
 
-    private fun drawFooter(
+    internal fun drawFooter(
         canvas: Canvas,
         tagline: String,
         centerX: Float,
@@ -855,7 +855,7 @@ object WorkoutShareCardRenderer {
         )
     }
 
-    private fun drawCenteredLogoWithText(
+    internal fun drawCenteredLogoWithText(
         canvas: Canvas,
         text: String,
         textPaint: TextPaint,

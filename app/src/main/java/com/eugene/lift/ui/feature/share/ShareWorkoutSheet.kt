@@ -485,7 +485,7 @@ private fun rememberShareCardLabels(data: ShareWorkoutData): ShareCardLabels {
 }
 
 @Composable
-private fun rememberShareCardTypefaces(): ShareCardTypefaces {
+internal fun rememberShareCardTypefaces(): ShareCardTypefaces {
     val resolver = LocalFontFamilyResolver.current
     val displayBold by remember(resolver) {
         resolver.resolve(fontFamily = displayFontFamily, fontWeight = FontWeight.Bold)

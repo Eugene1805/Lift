@@ -98,6 +98,7 @@ import com.eugene.lift.domain.model.Folder
 import com.eugene.lift.domain.model.WorkoutTemplate
 import com.eugene.lift.ui.components.WorkoutEmptyState
 import com.eugene.lift.ui.dragdrop.DragContainer
+import com.eugene.lift.ui.feature.share.ShareRoutineSheet
 import com.eugene.lift.ui.feature.workout.components.CreateFolderDialog
 import com.eugene.lift.ui.feature.workout.components.FolderRow
 import com.eugene.lift.ui.feature.workout.components.MoveToFolderDialog
@@ -116,8 +117,7 @@ fun WorkoutRoute(
     viewModel: WorkoutViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val resources = LocalResources.current
+    var templateToShare by remember { mutableStateOf<WorkoutTemplate?>(null) }
 
     val onEventUpdated by rememberUpdatedState(newValue = { event: WorkoutUiEvent ->
         when (event) {
@@ -129,17 +129,7 @@ fun WorkoutRoute(
             WorkoutUiEvent.MagicGeneratorClicked -> onMagicGeneratorClick()
             WorkoutUiEvent.ResumeDraftClicked -> onResumeDraftClick()
             is WorkoutUiEvent.TemplateShared -> {
-                val template = uiState.templates.find { it.id == event.templateId } ?: return@rememberUpdatedState
-                val shareText = resources.getString(
-                    R.string.share_routine_text,
-                    template.name,
-                    template.exercises.size
-                )
-                val intent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, shareText)
-                }
-                context.startActivity(Intent.createChooser(intent, null))
+                templateToShare = uiState.templates.find { it.id == event.templateId }
             }
             else -> viewModel.onEvent(event)
         }
@@ -149,6 +139,13 @@ fun WorkoutRoute(
         uiState = uiState,
         onEvent = onEventUpdated
     )
+
+    templateToShare?.let { template ->
+        ShareRoutineSheet(
+            template = template,
+            onDismiss = { templateToShare = null }
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

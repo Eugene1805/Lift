@@ -1126,5 +1126,15 @@
     <string name="share_photo_gallery">Galería</string>
     <string name="share_photo_remove">Quitar foto</string>
     <string name="share_camera_permission_denied">Se necesita permiso de cámara para tomar una foto.</string>
+
+    <!-- Share Routine Cards -->
+    <string name="share_routine_sheet_title">Compartir rutina</string>
+    <string name="share_routine_action">Compartir imagen</string>
+    <string name="share_routine_as_text">Compartir como texto</string>
+    <string name="share_routine_badge">RUTINA</string>
+    <string name="share_routine_exercises_label">Ejercicios</string>
+    <string name="share_routine_sets_label">Series planeadas</string>
+    <string name="share_routine_list_label">Plan de entrenamiento</string>
+    <string name="share_routine_sets_short">series</string>
 </resources>
 

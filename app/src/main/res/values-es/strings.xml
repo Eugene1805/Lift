@@ -1120,5 +1120,11 @@
     <string name="history_quick_progress_subtitle">%1$d/%2$d logros</string>
     <string name="history_quick_ffmi_title">Calculadora FFMI</string>
     <string name="history_quick_ffmi_subtitle">Índice de masa magra</string>
+
+    <!-- Share Photo Background -->
+    <string name="share_photo_camera">Cámara</string>
+    <string name="share_photo_gallery">Galería</string>
+    <string name="share_photo_remove">Quitar foto</string>
+    <string name="share_camera_permission_denied">Se necesita permiso de cámara para tomar una foto.</string>
 </resources>
 

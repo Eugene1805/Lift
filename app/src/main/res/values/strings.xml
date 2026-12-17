@@ -1124,5 +1124,11 @@
     <string name="history_quick_progress_subtitle">%1$d/%2$d badges</string>
     <string name="history_quick_ffmi_title">FFMI Calculator</string>
     <string name="history_quick_ffmi_subtitle">Lean mass index</string>
+
+    <!-- Share Photo Background -->
+    <string name="share_photo_camera">Camera</string>
+    <string name="share_photo_gallery">Gallery</string>
+    <string name="share_photo_remove">Remove photo</string>
+    <string name="share_camera_permission_denied">Camera permission is needed to take a photo.</string>
 </resources>
 

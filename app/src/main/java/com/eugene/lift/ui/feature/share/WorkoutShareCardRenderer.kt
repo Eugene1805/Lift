@@ -23,7 +23,7 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlin.math.roundToLong
 
-private data class SharePalette(
+internal data class SharePalette(
     val canvasBackground: Int,
     val cardSurface: Int,
     val tileSurface: Int,
@@ -47,11 +47,13 @@ object WorkoutShareCardRenderer {
         cardTheme: ShareCardTheme,
         accentColorArgb: Int,
         labels: ShareCardLabels,
-        typefaces: ShareCardTypefaces = ShareCardTypefaces()
+        typefaces: ShareCardTypefaces = ShareCardTypefaces(),
+        backgroundPhoto: Bitmap? = null
     ): Bitmap {
         val bitmap = Bitmap.createBitmap(format.widthPx, format.heightPx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
-        val palette = resolvePalette(format, cardTheme, accentColorArgb)
+        val hasPhoto = backgroundPhoto != null && format != ShareCardFormat.TRANSPARENT_STICKER
+        val palette = resolvePalette(format, cardTheme, accentColorArgb, hasPhoto)
 
         val mascotRes = if (data.personalRecordCount > 0) {
             R.drawable.mascot_cat_celebrating
@@ -63,8 +65,8 @@ object WorkoutShareCardRenderer {
 
         try {
             when (format) {
-                ShareCardFormat.STORY_9_16 -> drawStoryLayout(canvas, data, labels, palette, typefaces, mascotBitmap, logoBitmap)
-                ShareCardFormat.SQUARE_1_1 -> drawSquareLayout(canvas, data, labels, palette, typefaces, mascotBitmap, logoBitmap)
+                ShareCardFormat.STORY_9_16 -> drawStoryLayout(canvas, data, labels, palette, typefaces, mascotBitmap, logoBitmap, backgroundPhoto)
+                ShareCardFormat.SQUARE_1_1 -> drawSquareLayout(canvas, data, labels, palette, typefaces, mascotBitmap, logoBitmap, backgroundPhoto)
                 ShareCardFormat.TRANSPARENT_STICKER -> drawStickerLayout(canvas, data, labels, palette, typefaces, mascotBitmap, logoBitmap)
             }
         } finally {
@@ -109,20 +111,29 @@ object WorkoutShareCardRenderer {
         files.drop(MAX_CACHED_SHARE_FILES).forEach { it.delete() }
     }
 
-    private fun resolvePalette(
+    internal fun resolvePalette(
         format: ShareCardFormat,
         theme: ShareCardTheme,
-        accentArgb: Int
+        accentArgb: Int,
+        hasPhoto: Boolean = false
     ): SharePalette {
         val isTransparent = format == ShareCardFormat.TRANSPARENT_STICKER
         val effectiveAccent = resolveEffectiveAccent(accentArgb, theme)
         return if (theme == ShareCardTheme.DARK) {
             SharePalette(
                 canvasBackground = if (isTransparent) Color.TRANSPARENT else Color.parseColor("#0F1114"),
-                cardSurface = if (isTransparent) Color.argb(226, 22, 25, 30) else Color.parseColor("#181B20"),
-                tileSurface = if (isTransparent) Color.argb(215, 31, 35, 42) else Color.parseColor("#21252C"),
+                cardSurface = when {
+                    isTransparent -> Color.argb(226, 22, 25, 30)
+                    hasPhoto -> Color.argb(198, 18, 21, 26)
+                    else -> Color.parseColor("#181B20")
+                },
+                tileSurface = when {
+                    isTransparent -> Color.argb(215, 31, 35, 42)
+                    hasPhoto -> Color.argb(188, 29, 33, 40)
+                    else -> Color.parseColor("#21252C")
+                },
                 badgeSurface = Color.argb(255, 42, 47, 56),
-                border = Color.argb(72, 255, 255, 255),
+                border = Color.argb(if (hasPhoto) 104 else 72, 255, 255, 255),
                 primaryText = Color.parseColor("#F4F6F8"),
                 secondaryText = Color.parseColor("#A3AAB6"),
                 accent = effectiveAccent,
@@ -131,10 +142,18 @@ object WorkoutShareCardRenderer {
         } else {
             SharePalette(
                 canvasBackground = if (isTransparent) Color.TRANSPARENT else Color.parseColor("#F4F5F7"),
-                cardSurface = if (isTransparent) Color.argb(232, 255, 255, 255) else Color.parseColor("#FFFFFF"),
-                tileSurface = if (isTransparent) Color.argb(220, 240, 242, 246) else Color.parseColor("#F1F3F6"),
+                cardSurface = when {
+                    isTransparent -> Color.argb(232, 255, 255, 255)
+                    hasPhoto -> Color.argb(212, 255, 255, 255)
+                    else -> Color.parseColor("#FFFFFF")
+                },
+                tileSurface = when {
+                    isTransparent -> Color.argb(220, 240, 242, 246)
+                    hasPhoto -> Color.argb(198, 240, 242, 246)
+                    else -> Color.parseColor("#F1F3F6")
+                },
                 badgeSurface = Color.argb(255, 226, 230, 237),
-                border = Color.argb(46, 17, 19, 21),
+                border = Color.argb(if (hasPhoto) 72 else 46, 17, 19, 21),
                 primaryText = Color.parseColor("#121417"),
                 secondaryText = Color.parseColor("#5B6370"),
                 accent = effectiveAccent,
@@ -184,9 +203,14 @@ object WorkoutShareCardRenderer {
         palette: SharePalette,
         typefaces: ShareCardTypefaces,
         mascotBitmap: Bitmap?,
-        logoBitmap: Bitmap?
+        logoBitmap: Bitmap?,
+        backgroundPhoto: Bitmap?
     ) {
-        canvas.drawColor(palette.canvasBackground)
+        if (backgroundPhoto != null) {
+            SharePhotoHelper.drawCenterCropBackground(canvas, backgroundPhoto)
+        } else {
+            canvas.drawColor(palette.canvasBackground)
+        }
         drawOuterFrame(canvas, padding = 56f, cornerRadius = 52f, palette = palette)
 
         drawTopBrandRow(
@@ -276,9 +300,14 @@ object WorkoutShareCardRenderer {
         palette: SharePalette,
         typefaces: ShareCardTypefaces,
         mascotBitmap: Bitmap?,
-        logoBitmap: Bitmap?
+        logoBitmap: Bitmap?,
+        backgroundPhoto: Bitmap?
     ) {
-        canvas.drawColor(palette.canvasBackground)
+        if (backgroundPhoto != null) {
+            SharePhotoHelper.drawCenterCropBackground(canvas, backgroundPhoto)
+        } else {
+            canvas.drawColor(palette.canvasBackground)
+        }
         drawOuterFrame(canvas, padding = 42f, cornerRadius = 42f, palette = palette)
 
         drawTopBrandRow(

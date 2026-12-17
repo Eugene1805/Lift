@@ -1,14 +1,22 @@
 package com.eugene.lift.ui.feature.share
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Typeface
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -22,8 +30,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -57,6 +68,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import com.eugene.lift.R
 import com.eugene.lift.domain.model.WeightUnit
 import com.eugene.lift.ui.feature.history.formatDuration
@@ -80,14 +93,26 @@ fun ShareWorkoutSheet(
 
     var selectedFormat by rememberSaveable { mutableStateOf(ShareCardFormat.STORY_9_16) }
     var selectedTheme by rememberSaveable { mutableStateOf(ShareCardTheme.DARK) }
+    var backgroundPhotoUriString by rememberSaveable { mutableStateOf<String?>(null) }
+    var backgroundPhoto by remember { mutableStateOf<Bitmap?>(null) }
     var previewBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var isSharing by remember { mutableStateOf(false) }
 
     val accentArgb = MaterialTheme.colorScheme.primary.toArgb()
     val labels = rememberShareCardLabels(data)
     val typefaces = rememberShareCardTypefaces()
+    val activePhoto = if (selectedFormat == ShareCardFormat.TRANSPARENT_STICKER) null else backgroundPhoto
 
-    LaunchedEffect(data, selectedFormat, selectedTheme, accentArgb, labels, typefaces) {
+    LaunchedEffect(backgroundPhotoUriString) {
+        val uri = backgroundPhotoUriString?.toUri()
+        backgroundPhoto = if (uri == null) {
+            null
+        } else {
+            withContext(Dispatchers.IO) { SharePhotoHelper.decodeDownsampledBitmap(context, uri) }
+        }
+    }
+
+    LaunchedEffect(data, selectedFormat, selectedTheme, accentArgb, labels, typefaces, activePhoto) {
         val rendered = withContext(Dispatchers.Default) {
             WorkoutShareCardRenderer.renderBitmap(
                 context = context,
@@ -96,7 +121,8 @@ fun ShareWorkoutSheet(
                 cardTheme = selectedTheme,
                 accentColorArgb = accentArgb,
                 labels = labels,
-                typefaces = typefaces
+                typefaces = typefaces,
+                backgroundPhoto = activePhoto
             )
         }
         previewBitmap = rendered
@@ -137,6 +163,14 @@ fun ShareWorkoutSheet(
                 selectedTheme = selectedTheme,
                 onSelect = { selectedTheme = it }
             )
+
+            if (selectedFormat != ShareCardFormat.TRANSPARENT_STICKER) {
+                Spacer(modifier = Modifier.height(6.dp))
+                SharePhotoSelectorRow(
+                    hasPhoto = backgroundPhotoUriString != null,
+                    onPhotoSelected = { uri -> backgroundPhotoUriString = uri?.toString() }
+                )
+            }
 
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -191,7 +225,7 @@ fun ShareWorkoutSheet(
 }
 
 @Composable
-private fun FormatSelectorRow(
+internal fun FormatSelectorRow(
     selectedFormat: ShareCardFormat,
     onSelect: (ShareCardFormat) -> Unit
 ) {
@@ -221,7 +255,7 @@ private fun FormatSelectorRow(
 }
 
 @Composable
-private fun ThemeSelectorRow(
+internal fun ThemeSelectorRow(
     selectedTheme: ShareCardTheme,
     onSelect: (ShareCardTheme) -> Unit
 ) {
@@ -248,8 +282,97 @@ private fun ThemeSelectorRow(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ShareCardPreviewBox(
+internal fun SharePhotoSelectorRow(
+    hasPhoto: Boolean,
+    onPhotoSelected: (Uri?) -> Unit
+) {
+    val context = LocalContext.current
+    val cameraDeniedMsg = stringResource(R.string.share_camera_permission_denied)
+    var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
+
+    val takePictureLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { success ->
+        if (success) {
+            onPhotoSelected(pendingCameraUri)
+        }
+        pendingCameraUri = null
+    }
+
+    val cameraPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val uri = SharePhotoHelper.createTempCameraUri(context)
+            pendingCameraUri = uri
+            takePictureLauncher.launch(uri)
+        } else {
+            Toast.makeText(context, cameraDeniedMsg, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    val galleryLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) onPhotoSelected(uri)
+    }
+
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        FilterChip(
+            selected = false,
+            onClick = {
+                val hasPermission = ContextCompat.checkSelfPermission(
+                    context,
+                    Manifest.permission.CAMERA
+                ) == PackageManager.PERMISSION_GRANTED
+                if (hasPermission) {
+                    val uri = SharePhotoHelper.createTempCameraUri(context)
+                    pendingCameraUri = uri
+                    takePictureLauncher.launch(uri)
+                } else {
+                    cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                }
+            },
+            leadingIcon = {
+                Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(16.dp))
+            },
+            label = { Text(stringResource(R.string.share_photo_camera)) }
+        )
+
+        FilterChip(
+            selected = false,
+            onClick = {
+                galleryLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            leadingIcon = {
+                Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
+            },
+            label = { Text(stringResource(R.string.share_photo_gallery)) }
+        )
+
+        if (hasPhoto) {
+            FilterChip(
+                selected = true,
+                onClick = { onPhotoSelected(null) },
+                leadingIcon = {
+                    Icon(Icons.Default.Close, contentDescription = null, modifier = Modifier.size(16.dp))
+                },
+                label = { Text(stringResource(R.string.share_photo_remove)) }
+            )
+        }
+    }
+}
+
+@Composable
+internal fun ShareCardPreviewBox(
     format: ShareCardFormat,
     bitmap: Bitmap?
 ) {

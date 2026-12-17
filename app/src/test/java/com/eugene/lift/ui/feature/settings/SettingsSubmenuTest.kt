@@ -16,6 +16,7 @@ class SettingsSubmenuTest {
                 SettingsSubmenu.UNITS,
                 SettingsSubmenu.WORKOUT,
                 SettingsSubmenu.DATA,
+                SettingsSubmenu.HELP,
                 SettingsSubmenu.ABOUT
             ),
             SettingsSubmenu.entries

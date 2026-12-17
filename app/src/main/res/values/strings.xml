@@ -1140,5 +1140,59 @@
     <string name="share_routine_sets_label">Planned Sets</string>
     <string name="share_routine_list_label">Workout Plan</string>
     <string name="share_routine_sets_short">sets</string>
+
+    <!-- Help Center & Glossary -->
+    <string name="section_help">Help &amp; Guides</string>
+    <string name="settings_summary_help">Glossary (RPE, RIR, 1RM, FFMI) · App Tour</string>
+    <string name="help_tour_card_title">Interactive App Tour</string>
+    <string name="help_tour_card_subtitle">Take a 4-step walkthrough of Lift\'s main screens and quick actions anytime.</string>
+    <string name="help_tour_replay_cta">Replay app tour</string>
+    <string name="help_search_hint">Search terms (RPE, RIR, 1RM, deload…)</string>
+    <string name="help_clear_search_cd">Clear search</string>
+    <string name="help_search_empty">No matching topics found.</string>
+    <string name="help_cat_all">All</string>
+    <string name="help_cat_effort">Effort</string>
+    <string name="help_cat_progress">Progress</string>
+    <string name="help_cat_tools">Tools</string>
+    <string name="help_cat_tips">Lift Tips</string>
+    <string name="help_badge_effort">EFFORT</string>
+    <string name="help_badge_progress">PROGRESS</string>
+    <string name="help_badge_tools">TOOL</string>
+    <string name="help_badge_tips">TIP</string>
+    <string name="help_rpe_scale_title">Quick Reference: RPE vs RIR</string>
+    <string name="help_rpe_scale_10">Maximum effort — failure reached</string>
+    <string name="help_rpe_scale_9">Very hard — 1 rep left in reserve</string>
+    <string name="help_rpe_scale_8">Hard — 2 reps left (ideal working zone)</string>
+    <string name="help_rpe_scale_7">Moderate-hard — 3 reps left in reserve</string>
+    <string name="help_term_rpe_title">RPE (Rate of Perceived Exertion)</string>
+    <string name="help_term_rpe_summary">A 1–10 effort scale measuring how hard a set felt compared to your absolute maximum. You can enable RPE columns in Settings → Workout.</string>
+    <string name="help_term_rpe_example">Example: Squatting 100 kg × 6 at RPE 8 means you felt you could have done 2 more clean reps.</string>
+    <string name="help_term_rir_title">RIR (Reps in Reserve)</string>
+    <string name="help_term_rir_summary">The inverse of RPE: how many clean repetitions you still had left before technical failure. Ideal for regulating fatigue without maxing out every session.</string>
+    <string name="help_term_rir_example">Beginner tip: Most hypertrophy work thrives around 1–3 RIR.</string>
+    <string name="help_term_e1rm_title">1RM &amp; Estimated 1RM (e1RM)</string>
+    <string name="help_term_e1rm_summary">Your theoretical 1-Rep Max computed automatically from higher-rep sets using the Epley formula, avoiding injury risk from frequent 1-rep testing.</string>
+    <string name="help_term_e1rm_example" formatted="false">Formula shown in each exercise\'s History tab along with 100%–70% training weight zones.</string>
+    <string name="help_term_overload_title">Progressive Overload</string>
+    <string name="help_term_overload_summary">The core driver of strength and muscle growth: gradually doing a bit more over time—more weight, an extra rep, or cleaner sets.</string>
+    <string name="help_term_overload_example">Tip: Beat last session\'s gray ghost target on at least one key set per session.</string>
+    <string name="help_term_pr_volume_title">Personal Records (PR) &amp; Volume</string>
+    <string name="help_term_pr_volume_summary">Volume equals Weight × Reps summed across completed sets. A PR triggers when your set beats prior sessions in estimated 1RM or top weight/reps.</string>
+    <string name="help_term_pr_volume_example">Badges &amp; PR highlights unlock automatically without needing an account or internet.</string>
+    <string name="help_term_deload_title">Deload Week</string>
+    <string name="help_term_deload_summary">A planned lighter week reducing sets or load so joints and nervous system recover from weeks of accumulating fatigue.</string>
+    <string name="help_term_deload_example">Lift notifies you in Insights after 4+ intense rising-volume weeks.</string>
+    <string name="help_term_ffmi_title">FFMI (Fat-Free Mass Index)</string>
+    <string name="help_term_ffmi_summary">Measures lean muscle mass relative to height independently of body fat, normalized to 1.80 m (Kouri et al., 1995).</string>
+    <string name="help_term_ffmi_example">Open FFMI Calculator directly from the History/Profile hub.</string>
+    <string name="help_term_plates_title">Plate Calculator (Bar &amp; Belt)</string>
+    <string name="help_term_plates_summary">Tap the calculator icon on barbell lifts, Smith, or plate-loaded machines to see plates per side, or total plates without a bar on weighted dips &amp; pull-ups.</string>
+    <string name="help_term_plates_example">Hidden automatically on cables and selectorized pin-stack machines.</string>
+    <string name="help_term_gestures_title">Quick Gestures in Active Workouts</string>
+    <string name="help_term_gestures_summary">Swipe horizontally on a weight field for ±2.5 kg / ±5 lbs, swipe left on a set row to delete, or enable Reorder mode to drag exercises.</string>
+    <string name="help_term_gestures_example">Unusually heavy weights (e.g. typos like 500 kg) trigger a quick non-blocking confirmation.</string>
+    <string name="help_term_features_title">Magic Routines, Compare &amp; Backups</string>
+    <string name="help_term_features_summary">Auto-generate splits with the Magic wand icon, compare any two sessions side by side in History, share workouts or routines with photos, and export JSON backups.</string>
+    <string name="help_term_features_example">All calculations, widgets, and backups run 100% offline on your device.</string>
 </resources>
 

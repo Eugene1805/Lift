@@ -1136,5 +1136,59 @@
     <string name="share_routine_sets_label">Series planeadas</string>
     <string name="share_routine_list_label">Plan de entrenamiento</string>
     <string name="share_routine_sets_short">series</string>
+
+    <!-- Help Center & Glossary -->
+    <string name="section_help">Ayuda y guías</string>
+    <string name="settings_summary_help">Glosario (RPE, RIR, 1RM, FFMI) · Tour guiado</string>
+    <string name="help_tour_card_title">Tour interactivo de la app</string>
+    <string name="help_tour_card_subtitle">Recorre en 4 pasos rápidos las pantallas principales y atajos de Lift cuando quieras.</string>
+    <string name="help_tour_replay_cta">Repetir tour interactivo</string>
+    <string name="help_search_hint">Buscar términos (RPE, RIR, 1RM, deload…)</string>
+    <string name="help_clear_search_cd">Borrar búsqueda</string>
+    <string name="help_search_empty">No se encontraron temas con esa búsqueda.</string>
+    <string name="help_cat_all">Todo</string>
+    <string name="help_cat_effort">Esfuerzo</string>
+    <string name="help_cat_progress">Progreso</string>
+    <string name="help_cat_tools">Herramientas</string>
+    <string name="help_cat_tips">Trucos Lift</string>
+    <string name="help_badge_effort">ESFUERZO</string>
+    <string name="help_badge_progress">PROGRESO</string>
+    <string name="help_badge_tools">HERRAMIENTA</string>
+    <string name="help_badge_tips">TRUCO</string>
+    <string name="help_rpe_scale_title">Referencia rápida: RPE vs RIR</string>
+    <string name="help_rpe_scale_10">Esfuerzo máximo — fallo muscular alcanzado</string>
+    <string name="help_rpe_scale_9">Muy pesado — te quedaba 1 repetición</string>
+    <string name="help_rpe_scale_8">Exigente — 2 reps en reserva (zona ideal)</string>
+    <string name="help_rpe_scale_7">Moderado-alto — 3 reps en reserva</string>
+    <string name="help_term_rpe_title">RPE (Índice de Esfuerzo Percibido)</string>
+    <string name="help_term_rpe_summary">Escala del 1 al 10 que mide qué tan dura fue una serie respecto a tu máximo absoluto. Puedes activarla en Ajustes → Entrenamiento.</string>
+    <string name="help_term_rpe_example">Ejemplo: 100 kg × 6 a RPE 8 significa que sentías que podías sacar 2 repeticiones más con buena técnica.</string>
+    <string name="help_term_rir_title">RIR (Repeticiones en Reserva)</string>
+    <string name="help_term_rir_summary">Es lo inverso al RPE: cuántas repeticiones limpias te guardaste antes del fallo muscular. Ayuda a regular la fatiga sin ir al límite diario.</string>
+    <string name="help_term_rir_example">Tip para principiantes: la mayor parte de tu hipertrofia funciona muy bien entre 1 y 3 RIR.</string>
+    <string name="help_term_e1rm_title">1RM y 1RM Estimado (e1RM)</string>
+    <string name="help_term_e1rm_summary">Tu fuerza máxima teórica para 1 repetición calculada desde series de varias reps (fórmula de Epley), sin arriesgarte probando máximos reales.</string>
+    <string name="help_term_e1rm_example" formatted="false">Lo ves en el historial de cada ejercicio junto a tus zonas del 100% al 70%.</string>
+    <string name="help_term_overload_title">Sobrecarga Progresiva</string>
+    <string name="help_term_overload_summary">El principio clave para ganar músculo y fuerza: exigirle un poco más al cuerpo con el tiempo (más peso, una rep extra o más control).</string>
+    <string name="help_term_overload_example">Tip: intenta superar la referencia gris de la sesión anterior en al menos una serie clave.</string>
+    <string name="help_term_pr_volume_title">Récord Personal (PR) y Volumen</string>
+    <string name="help_term_pr_volume_summary">El volumen es Peso × Repeticiones sumado en series completadas. Un PR se marca cuando superas tu mejor rendimiento previo.</string>
+    <string name="help_term_pr_volume_example">Las medallas y PRs se calculan offline sin necesidad de cuenta ni internet.</string>
+    <string name="help_term_deload_title">Deload (Semana de descarga)</string>
+    <string name="help_term_deload_summary">Una semana planificada bajando series o peso para que articulaciones y sistema nervioso se recuperen tras varias semanas intensas.</string>
+    <string name="help_term_deload_example">Lift te sugiere descargar en Insights tras 4+ semanas seguidas subiendo volumen.</string>
+    <string name="help_term_ffmi_title">FFMI (Índice de Masa Libre de Grasa)</string>
+    <string name="help_term_ffmi_summary">Mide cuánta masa muscular llevas según tu estatura separándola del porcentaje de grasa (normalizado a 1.80 m con Kouri 1995).</string>
+    <string name="help_term_ffmi_example">Abre la Calculadora FFMI directamente desde la pantalla de Historial y Perfil.</string>
+    <string name="help_term_plates_title">Calculadora de discos (Barra y Cinturón)</string>
+    <string name="help_term_plates_summary">En barras, Smith o máquinas de discos calcula discos por lado; en fondos o dominadas lastradas cambia automático a modo sin barra para ver discos totales.</string>
+    <string name="help_term_plates_example">Se oculta automáticamente en poleas, selectorizadas y mancuernas.</string>
+    <string name="help_term_gestures_title">Gestos rápidos al entrenar</string>
+    <string name="help_term_gestures_summary">Desliza horizontal sobre el peso para ajustar ±2.5 kg / ±5 lbs, desliza a la izquierda una serie para borrarla o activa Reordenar para mover ejercicios.</string>
+    <string name="help_term_gestures_example">Si metes por error un peso extremo (ej. 500 kg), Lift te avisa sin bloquearte.</string>
+    <string name="help_term_features_title">Rutinas mágicas, Comparar y Respaldos</string>
+    <string name="help_term_features_summary">Genera rutinas con la varita mágica, compara dos entrenos lado a lado en Historial, comparte fotos de entreno o rutina, y exporta respaldos JSON.</string>
+    <string name="help_term_features_example">Todo el motor, widgets y respaldos funcionan 100% offline en tu teléfono.</string>
 </resources>
 

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
@@ -112,6 +113,12 @@ fun SettingsHubList(
             title = stringResource(SettingsSubmenu.DATA.titleRes),
             summary = dataSummary,
             onClick = { onSubmenuSelected(SettingsSubmenu.DATA) }
+        )
+        SettingsSubmenuRow(
+            icon = Icons.AutoMirrored.Filled.HelpOutline,
+            title = stringResource(SettingsSubmenu.HELP.titleRes),
+            summary = stringResource(R.string.settings_summary_help),
+            onClick = { onSubmenuSelected(SettingsSubmenu.HELP) }
         )
         SettingsSubmenuRow(
             icon = Icons.Default.Info,

@@ -49,6 +49,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun SettingsRoute(
     onNavigateBack: () -> Unit = {},
+    onReplayTour: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -145,6 +146,7 @@ fun SettingsRoute(
         uiState = uiState,
         activeSubmenu = activeSubmenu,
         onSubmenuSelected = { activeSubmenu = it },
+        onReplayTour = onReplayTour,
         onNavigateBack = {
             if (activeSubmenu != null) {
                 activeSubmenu = null
@@ -180,6 +182,7 @@ fun SettingsScreen(
     uiState: SettingsUiState,
     activeSubmenu: SettingsSubmenu? = null,
     onSubmenuSelected: (SettingsSubmenu) -> Unit = {},
+    onReplayTour: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
     onEvent: (SettingsUiEvent) -> Unit
 ) {
@@ -244,6 +247,7 @@ fun SettingsScreen(
                         onEvent = onEvent
                     )
                     SettingsSubmenu.DATA -> DataSettingsContent(onEvent = onEvent)
+                    SettingsSubmenu.HELP -> HelpSettingsContent(onReplayTour = onReplayTour)
                     SettingsSubmenu.ABOUT -> AboutSettingsContent(
                         versionName = versionName,
                         onEvent = onEvent

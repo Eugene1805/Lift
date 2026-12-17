@@ -10,6 +10,7 @@ enum class SettingsSubmenu(@get:StringRes val titleRes: Int) {
     UNITS(R.string.section_units),
     WORKOUT(R.string.section_workout),
     DATA(R.string.section_data),
+    HELP(R.string.section_help),
     ABOUT(R.string.section_about)
 }
 

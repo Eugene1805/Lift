@@ -1084,5 +1084,30 @@
     <string name="plate_calculator_total_plates">Discos totales: %1$s</string>
     <string name="plate_calculator_no_plates">Sin discos añadidos</string>
     <string name="plate_calculator_remainder_total_hint">Peso más cercano: %1$s %2$s (faltan %3$s %2$s)</string>
+
+    <!-- FFMI Calculator -->
+    <string name="ffmi_title">Calculadora FFMI</string>
+    <string name="ffmi_unit_metric">Métrico (kg · cm)</string>
+    <string name="ffmi_unit_imperial">Imperial (lbs · ft/in)</string>
+    <string name="ffmi_sex_male">Escala hombre</string>
+    <string name="ffmi_sex_female">Escala mujer</string>
+    <string name="ffmi_weight_label">Peso corporal (%1$s)</string>
+    <string name="ffmi_height_cm_label">Estatura (cm)</string>
+    <string name="ffmi_height_ft_label">Pies</string>
+    <string name="ffmi_height_in_label">Pulg</string>
+    <string name="ffmi_body_fat_label">% Grasa corporal</string>
+    <string name="ffmi_invalid_inputs">Ingresa un peso y estatura válidos para calcular tu FFMI.</string>
+    <string name="ffmi_normalized_label">FFMI Normalizado</string>
+    <string name="ffmi_raw_label">FFMI Base</string>
+    <string name="ffmi_lean_mass_label">Masa magra</string>
+    <string name="ffmi_fat_mass_label">Masa grasa</string>
+    <string name="ffmi_bands_title">Rangos de referencia</string>
+    <string name="ffmi_formula_footnote">Normalizado a 1.80 m con la fórmula de Kouri et al. (1995).</string>
+    <string name="ffmi_cat_below_average">Por debajo de la media</string>
+    <string name="ffmi_cat_average">Promedio</string>
+    <string name="ffmi_cat_above_average">Sobre la media</string>
+    <string name="ffmi_cat_athletic">Atlético</string>
+    <string name="ffmi_cat_superior">Superior</string>
+    <string name="ffmi_cat_elite">Cerca del límite natural</string>
 </resources>
 

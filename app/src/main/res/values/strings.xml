@@ -1088,5 +1088,30 @@
     <string name="plate_calculator_total_plates">Total plates: %1$s</string>
     <string name="plate_calculator_no_plates">No added plates</string>
     <string name="plate_calculator_remainder_total_hint">Closest achievable: %1$s %2$s (short by %3$s %2$s)</string>
+
+    <!-- FFMI Calculator -->
+    <string name="ffmi_title">FFMI Calculator</string>
+    <string name="ffmi_unit_metric">Metric (kg · cm)</string>
+    <string name="ffmi_unit_imperial">Imperial (lbs · ft/in)</string>
+    <string name="ffmi_sex_male">Male scale</string>
+    <string name="ffmi_sex_female">Female scale</string>
+    <string name="ffmi_weight_label">Body weight (%1$s)</string>
+    <string name="ffmi_height_cm_label">Height (cm)</string>
+    <string name="ffmi_height_ft_label">Feet</string>
+    <string name="ffmi_height_in_label">In</string>
+    <string name="ffmi_body_fat_label">Body fat</string>
+    <string name="ffmi_invalid_inputs">Enter valid body weight and height to calculate your FFMI.</string>
+    <string name="ffmi_normalized_label">Normalized FFMI</string>
+    <string name="ffmi_raw_label">Raw FFMI</string>
+    <string name="ffmi_lean_mass_label">Lean mass</string>
+    <string name="ffmi_fat_mass_label">Fat mass</string>
+    <string name="ffmi_bands_title">Reference ranges</string>
+    <string name="ffmi_formula_footnote">Normalized to 1.80 m using Kouri et al. (1995).</string>
+    <string name="ffmi_cat_below_average">Below average</string>
+    <string name="ffmi_cat_average">Average</string>
+    <string name="ffmi_cat_above_average">Above average</string>
+    <string name="ffmi_cat_athletic">Athletic</string>
+    <string name="ffmi_cat_superior">Superior</string>
+    <string name="ffmi_cat_elite">Near natural limit</string>
 </resources>
 

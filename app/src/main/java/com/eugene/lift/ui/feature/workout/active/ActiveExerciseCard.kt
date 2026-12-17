@@ -29,6 +29,7 @@ import com.eugene.lift.domain.model.MeasureType
 import com.eugene.lift.domain.model.SessionExercise
 import com.eugene.lift.domain.model.UserSettings
 import com.eugene.lift.domain.model.WorkoutSet
+import com.eugene.lift.domain.util.PlateCalculator
 import com.eugene.lift.ui.components.DeleteConfirmationRow
 import com.eugene.lift.ui.components.SwipeableSetRowWrapper
 import com.eugene.lift.ui.components.exerciseillustration.ExerciseThumbnail
@@ -46,7 +47,10 @@ fun ActiveExerciseCard(
     val setsInDeleteMode = remember { mutableStateListOf<String>() }
     var showNoteField by remember(exercise.id) { mutableStateOf(!exercise.note.isNullOrEmpty()) }
     var showPlateCalculator by remember(exercise.id) { mutableStateOf(false) }
-    val supportsPlateCalculator = exercise.exercise.measureType == MeasureType.REPS_AND_WEIGHT
+    val plateLoadingMode = remember(exercise.exercise) {
+        PlateCalculator.loadingModeFor(exercise.exercise)
+    }
+    val supportsPlateCalculator = plateLoadingMode != null
 
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -115,7 +119,7 @@ fun ActiveExerciseCard(
         }
     }
 
-    if (showPlateCalculator && supportsPlateCalculator) {
+    if (showPlateCalculator && plateLoadingMode != null) {
         val targetSetIndex = remember(exercise.sets) {
             exercise.sets.indexOfFirst { !it.completed }.takeIf { it >= 0 }
                 ?: exercise.sets.lastIndex.takeIf { it >= 0 }
@@ -125,10 +129,15 @@ fun ActiveExerciseCard(
                 ?: exercise.sets.maxOfOrNull { it.weight }?.takeIf { it > 0.0 }
                 ?: 0.0
         }
+        val defaultBarWeight = remember(exercise.exercise, userSettings.weightUnit) {
+            PlateCalculator.defaultBarWeightFor(exercise.exercise, userSettings.weightUnit)
+        }
 
         PlateCalculatorSheet(
             initialWeight = seedWeight,
             weightUnit = userSettings.weightUnit,
+            loadingMode = plateLoadingMode,
+            defaultBarWeight = defaultBarWeight,
             onDismiss = { showPlateCalculator = false },
             onApplyWeight = targetSetIndex?.let { idx ->
                 { appliedWeight ->

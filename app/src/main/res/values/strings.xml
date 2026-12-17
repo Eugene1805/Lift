@@ -1083,5 +1083,10 @@
 
     <!-- History Pagination -->
     <string name="history_load_more">Load older workouts</string>
+
+    <!-- Plate Calculator belt / single-stack strings -->
+    <string name="plate_calculator_total_plates">Total plates: %1$s</string>
+    <string name="plate_calculator_no_plates">No added plates</string>
+    <string name="plate_calculator_remainder_total_hint">Closest achievable: %1$s %2$s (short by %3$s %2$s)</string>
 </resources>
 

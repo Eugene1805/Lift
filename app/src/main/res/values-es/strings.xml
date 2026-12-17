@@ -1079,5 +1079,10 @@
 
     <!-- History Pagination -->
     <string name="history_load_more">Cargar entrenamientos anteriores</string>
+
+    <!-- Plate Calculator belt / single-stack strings -->
+    <string name="plate_calculator_total_plates">Discos totales: %1$s</string>
+    <string name="plate_calculator_no_plates">Sin discos añadidos</string>
+    <string name="plate_calculator_remainder_total_hint">Peso más cercano: %1$s %2$s (faltan %3$s %2$s)</string>
 </resources>
 
